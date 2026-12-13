@@ -1,0 +1,2239 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>線性代數應該這樣學（第四版）| Linear Algebra Done Right 4e 檢索系統</title>
+
+  <!-- Google Fonts: Inter + Noto Sans TC + Noto Serif TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+            serif: ['Noto Serif TC', 'Georgia', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- KaTeX CSS & JS (jsDelivr CDN) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    /* Custom scrollbar for academic feel */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.7); }
+
+    /* Highlight flash animation when jumping to a card */
+    @keyframes flashRing {
+      0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.85); transform: scale(1.01); }
+      50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.25); transform: scale(1.005); }
+      100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); transform: scale(1); }
+    }
+    .flash-highlight {
+      animation: flashRing 1.4s ease-out 2;
+      border-color: #f59e0b !important;
+    }
+
+    /* KaTeX font size adjustment for better readability alongside CJK */
+    .katex { font-size: 1.04em; }
+    .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.4rem 0; }
+  </style>
+</head>
+<body class="bg-stone-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200">
+
+  <!-- ==================== Top Sticky Header ==================== -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-stone-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Left: Mobile menu button + Title -->
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="mobileMenuBtn" type="button" aria-label="開啟章節導覽"
+          class="lg:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800 transition">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <div class="truncate">
+          <h1 class="font-serif font-bold text-base sm:text-lg text-slate-900 dark:text-white truncate">
+            線性代數應該這樣學 <span class="text-xs font-sans font-medium px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300 ml-1">4th Ed.</span>
+          </h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate hidden sm:block">
+            Linear Algebra Done Right — Sheldon Axler · 繁體中文定理與定義關聯檢索
+          </p>
+        </div>
+      </div>
+
+      <!-- Right: History Back + JSON Export + Theme Toggle -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Back Button (History Stack) -->
+        <button id="historyBackBtn" type="button" disabled
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition"
+          title="返回上一個檢視條目">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+          <span class="hidden sm:inline">返回</span>
+          <span id="historyCount" class="hidden text-[11px] px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300">0</span>
+        </button>
+
+        <!-- Export JSON Button -->
+        <button id="openJsonBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-700 transition"
+          title="檢視或匯出 JSON 資料結構">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+          </svg>
+          <span class="hidden md:inline">JSON 資料</span>
+        </button>
+
+        <!-- Dark / Light Mode Toggle -->
+        <button id="themeToggleBtn" type="button" aria-label="切換深淺色模式"
+          class="p-2 rounded-lg border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-amber-300 hover:bg-stone-100 dark:hover:bg-slate-700 transition">
+          <!-- Sun icon (shown in dark mode) -->
+          <svg id="sunIcon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <!-- Moon icon (shown in light mode) -->
+          <svg id="moonIcon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- History Breadcrumb Bar (visible when history stack has entries) -->
+    <div id="historyBar" class="hidden border-t border-stone-100 dark:border-slate-800/80 bg-stone-50/80 dark:bg-slate-900/60 px-3 sm:px-6 py-1.5">
+      <div class="max-w-7xl mx-auto flex items-center gap-2 overflow-x-auto text-xs">
+        <span class="text-slate-400 dark:text-slate-500 shrink-0 font-medium">瀏覽歷程：</span>
+        <div id="historyBreadcrumbs" class="flex items-center gap-1.5 shrink-0"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== Mobile Sidebar Overlay ==================== -->
+  <div id="sidebarOverlay" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs hidden lg:hidden"></div>
+
+  <!-- ==================== Main Layout Container ==================== -->
+  <div class="max-w-7xl mx-auto flex min-h-[calc(100vh-4rem)]">
+
+    <!-- Left Sidebar: Chapter & Section Navigation -->
+    <aside id="sidebar"
+      class="fixed lg:sticky top-16 left-0 z-50 lg:z-20 w-72 h-[calc(100vh-4rem)] bg-white dark:bg-slate-900 border-r border-stone-200 dark:border-slate-800 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out flex flex-col">
+      <div class="p-4 border-b border-stone-100 dark:border-slate-800 flex items-center justify-between">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">章節目錄 (Chapters)</span>
+        <button id="closeSidebarBtn" type="button" class="lg:hidden p-1 rounded text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <nav id="chapterNav" class="flex-1 overflow-y-auto p-3 space-y-1 text-sm">
+        <!-- Populated dynamically by JS -->
+      </nav>
+      <div class="p-3 border-t border-stone-100 dark:border-slate-800 text-[11px] text-slate-400 dark:text-slate-500 leading-relaxed">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> 定義 / 記號 (Definition)
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> 定理 / 結果 (Theorem)
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Main Content Area -->
+    <main class="flex-1 min-w-0 px-3 sm:px-6 lg:px-8 py-6">
+
+      <!-- Search & Filter Control Panel -->
+      <section class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200 dark:border-slate-800 p-4 shadow-sm mb-6">
+        <div class="relative">
+          <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input id="searchInput" type="text"
+            placeholder="搜尋編號 (如 3.21、5.62)、中文標題或英文術語 (如 eigenvalue、annihilator、isomorphism)..."
+            class="w-full pl-11 pr-10 py-2.5 rounded-xl bg-stone-50 dark:bg-slate-800/80 border border-stone-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/60 focus:border-amber-500 transition" />
+          <button id="clearSearchBtn" type="button" aria-label="清除搜尋"
+            class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Type Filter Buttons & Result Counter -->
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <div id="filterGroup" class="flex flex-wrap items-center gap-1.5">
+            <button data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium transition">全部</button>
+            <button data-filter="thm" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium transition">♡ 僅看定理</button>
+            <button data-filter="defnot" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium transition">♣ 僅看定義與記號</button>
+            <button data-filter="topTen" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium transition">★ 作者十佳結果</button>
+          </div>
+          <div id="resultStats" class="text-xs text-slate-500 dark:text-slate-400 font-medium"></div>
+        </div>
+      </section>
+
+      <!-- Partial Chapters (Ch 6-9) Notice Banner -->
+      <div id="partialNotice" class="hidden mb-6 rounded-xl border border-indigo-200 dark:border-indigo-800/70 bg-indigo-50/70 dark:bg-indigo-950/40 p-4 text-xs sm:text-sm text-indigo-900 dark:text-indigo-200 flex items-start gap-3">
+        <svg class="w-5 h-5 text-indigo-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <div>
+          <strong class="font-semibold">第 6–9 章架構預覽說明：</strong>
+          註：由於上傳 PDF 共 341 頁，本次已完整收錄第 1–5 章（至 5.76）全部核心定義與定理；第 6–9 章目前依目錄與前言提供章節架構與代表性核心定理預覽，可直接於資料陣列（或透過右上角「JSON 資料」）中擴充。
+        </div>
+      </div>
+
+      <!-- Cards Container -->
+      <div id="cardsContainer" class="space-y-8">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden text-center py-16 bg-white dark:bg-slate-900 rounded-2xl border border-stone-200 dark:border-slate-800">
+        <div class="text-4xl mb-3">🔍</div>
+        <h3 class="text-base font-semibold text-slate-800 dark:text-slate-200">找不到符合條件的定義或定理</h3>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">請嘗試更換關鍵字、英文術語，或切換回「全部章節」與「全部」篩選。</p>
+        <button id="resetAllBtn" type="button"
+          class="mt-4 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-medium transition">
+          重設所有篩選
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== Modal 1: Quick Preview Modal ==================== -->
+  <div id="previewModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-900/60 backdrop-blur-xs">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200 dark:border-slate-700 shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-stone-100 dark:border-slate-800 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="previewBadge" class="text-xs font-semibold px-2 py-0.5 rounded-md shrink-0"></span>
+          <h3 id="previewTitle" class="font-serif font-bold text-base text-slate-900 dark:text-white truncate"></h3>
+        </div>
+        <button type="button" onclick="closeModal('previewModal')" class="p-1.5 rounded-lg text-slate-400 hover:bg-stone-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="previewBody" class="p-5 overflow-y-auto space-y-4 text-sm leading-relaxed"></div>
+      <div class="px-5 py-3.5 border-t border-stone-100 dark:border-slate-800 bg-stone-50 dark:bg-slate-900/80 flex flex-wrap items-center justify-between gap-2">
+        <button id="previewGraphBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-stone-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800 transition">
+          🕸️ 檢視關聯鏈
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeModal('previewModal')"
+            class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-stone-200/70 dark:hover:bg-slate-800 transition">
+            關閉
+          </button>
+          <button id="previewJumpBtn" type="button"
+            class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white shadow-xs transition">
+            跳轉至此條目 →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Modal 2: Dependency Graph Modal ==================== -->
+  <div id="graphModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-900/60 backdrop-blur-xs">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200 dark:border-slate-700 shadow-2xl w-full max-w-5xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-stone-100 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="font-serif font-bold text-base sm:text-lg text-slate-900 dark:text-white">互動式定理關聯圖譜 (Dependency Graph)</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">點擊任意節點可切換焦點，探索上游前置依據與下游推論鏈</p>
+        </div>
+        <button type="button" onclick="closeModal('graphModal')" class="p-1.5 rounded-lg text-slate-400 hover:bg-stone-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="graphBody" class="p-4 sm:p-5 overflow-y-auto grid grid-cols-1 md:grid-cols-3 gap-4 bg-stone-50/70 dark:bg-slate-950/60 flex-1">
+        <!-- 3 Columns populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Modal 3: JSON Export Modal ==================== -->
+  <div id="jsonModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-900/60 backdrop-blur-xs">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-stone-200 dark:border-slate-700 shadow-2xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-stone-100 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="font-serif font-bold text-base text-slate-900 dark:text-white">JSON 資料結構（GitHub 擴充用）</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">可複製或下載完整資料，方便在 GitHub Pages 上自行補充第 6–9 章內容</p>
+        </div>
+        <button type="button" onclick="closeModal('jsonModal')" class="p-1.5 rounded-lg text-slate-400 hover:bg-stone-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-4 flex-1 overflow-hidden flex flex-col">
+        <textarea id="jsonTextarea" readonly
+          class="w-full flex-1 min-h-[300px] p-3 rounded-xl font-mono text-xs bg-stone-50 dark:bg-slate-950 border border-stone-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 focus:outline-none"></textarea>
+      </div>
+      <div class="px-5 py-3.5 border-t border-stone-100 dark:border-slate-800 flex items-center justify-end gap-2">
+        <button id="copyJsonBtn" type="button"
+          class="px-3.5 py-1.5 rounded-lg text-xs font-medium border border-stone-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800 transition">
+          📋 複製 JSON
+        </button>
+        <button id="downloadJsonBtn" type="button"
+          class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">
+          ⬇ 下載 ladr4e-data.json
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Toast Notification ==================== -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-medium shadow-lg transition-opacity duration-300"></div>
+
+  <!-- ==================== Application Script ==================== -->
+  <script>
+    /**
+     * Chapter Metadata
+     */
+    const CHAPTERS = [
+      { id: 1, titleZh: "向量空間", titleEn: "Vector Spaces", sections: ["1A", "1B", "1C"] },
+      { id: 2, titleZh: "有限維向量空間", titleEn: "Finite-Dimensional Vector Spaces", sections: ["2A", "2B", "2C"] },
+      { id: 3, titleZh: "線性映射", titleEn: "Linear Maps", sections: ["3A", "3B", "3C", "3D", "3E", "3F"] },
+      { id: 4, titleZh: "多項式", titleEn: "Polynomials", sections: ["4"] },
+      { id: 5, titleZh: "特徵值與特徵向量", titleEn: "Eigenvalues and Eigenvectors", sections: ["5A", "5B", "5C", "5D", "5E"] },
+      { id: 6, titleZh: "內積空間", titleEn: "Inner Product Spaces", sections: ["6A", "6B", "6C"], partial: true },
+      { id: 7, titleZh: "內積空間上的算子", titleEn: "Operators on Inner Product Spaces", sections: ["7A", "7B", "7C", "7D", "7E", "7F"], partial: true },
+      { id: 8, titleZh: "複向量空間上的算子", titleEn: "Operators on Complex Vector Spaces", sections: ["8A", "8B", "8C", "8D"], partial: true },
+      { id: 9, titleZh: "多重線性代數與行列式", titleEn: "Multilinear Algebra and Determinants", sections: ["9A", "9B", "9C", "9D"], partial: true }
+    ];
+
+    const SECTION_TITLES = {
+      "1A": "1A $\\mathbf{R}^n$ 和 $\\mathbf{C}^n$",
+      "1B": "1B 向量空間的定義 (Definition of Vector Space)",
+      "1C": "1C 子空間 (Subspaces)",
+      "2A": "2A 張成空間和線性無關性 (Span and Linear Independence)",
+      "2B": "2B 基 (Bases)",
+      "2C": "2C 維數 (Dimension)",
+      "3A": "3A 線性映射所成的向量空間 (Vector Space of Linear Maps)",
+      "3B": "3B 零空間和值域 (Null Spaces and Ranges)",
+      "3C": "3C 矩陣 (Matrices)",
+      "3D": "3D 可逆性和同構 (Invertibility and Isomorphisms)",
+      "3E": "3E 向量空間的積和商 (Products and Quotients of Vector Spaces)",
+      "3F": "3F 對偶 (Duality)",
+      "4": "第 4 章 多項式 (Polynomials)",
+      "5A": "5A 不變子空間 (Invariant Subspaces)",
+      "5B": "5B 最小多項式 (Minimal Polynomial)",
+      "5C": "5C 上三角矩陣 (Upper-Triangular Matrices)",
+      "5D": "5D 可對角化算子 (Diagonalizable Operators)",
+      "5E": "5E 可交換算子 (Commuting Operators)",
+      "6A": "6A 內積和範數 (Inner Products and Norms)",
+      "6B": "6B 規範正交基 (Orthonormal Bases)",
+      "6C": "6C 正交補和最小化問題 / 偽逆 (Orthogonal Complements & Pseudoinverse)",
+      "7A": "7A 自伴算子和正規算子 (Self-Adjoint and Normal Operators)",
+      "7B": "7B 譜定理 (The Spectral Theorem)",
+      "7C": "7C 正算子 (Positive Operators)",
+      "7D": "7D 等距映射、么正算子和矩陣分解 (Isometries, Unitary Operators & Matrix Factorizations)",
+      "7E": "7E 奇異值分解 (Singular Value Decomposition)",
+      "7F": "7F 奇異值分解的推論 (Consequences of SVD)",
+      "8A": "8A 廣義特徵向量和冪零算子 (Generalized Eigenvectors and Nilpotent Operators)",
+      "8B": "8B 廣義特徵空間分解 (Generalized Eigenspace Decomposition)",
+      "8C": "8C 算子的平方根與若爾當型 (Square Roots & Jordan Form)",
+      "8D": "8D 跡 (Trace)",
+      "9A": "9A 雙線性型和二次型 (Bilinear Forms and Quadratic Forms)",
+      "9B": "9B 交錯多重線性型 (Alternating Multilinear Forms)",
+      "9C": "9C 行列式 (Determinants)",
+      "9D": "9D 張量積 (Tensor Products)"
+    };
+
+    /**
+     * Core Dataset (Traditional Chinese + English Math Terminology + LaTeX + Cross-References)
+     */
+    const DATA = [
+      // ==================== Chapter 1 ====================
+      {
+        id: "1.1", chapter: 1, section: "1A", type: "def",
+        titleZh: "複數、$\\mathbf{C}$", titleEn: "complex numbers",
+        content: "一個複數是一個有序對 $(a,b)$，其中 $a,b \\in \\mathbf{R}$，通常寫作 $a+bi$。全體複數構成的集合記作 $\\mathbf{C} = \\{a+bi : a,b \\in \\mathbf{R}\\}$。定義 $\\mathbf{C}$ 上的加法 (addition) 與乘法 (multiplication) 為：$$(a+bi)+(c+di)=(a+c)+(b+d)i, \\quad (a+bi)(c+di)=(ac-bd)+(ad+bc)i.$$",
+        refs: [], related: ["4.1", "4.2"]
+      },
+      {
+        id: "1.3", chapter: 1, section: "1A", type: "thm",
+        titleZh: "複數的算術性質", titleEn: "properties of complex arithmetic",
+        content: "複數的加法與乘法滿足：可交換性 (commutativity)、可結合性 (associativity)、恆等元 (identities: $\\lambda+0=\\lambda, \\lambda 1=\\lambda$)、加法逆元 (additive inverse)、乘法逆元 (multiplicative inverse，對 $\\alpha \\neq 0$) 以及分配性質 (distributive property: $\\lambda(\\alpha+\\beta)=\\lambda\\alpha+\\lambda\\beta$)。",
+        refs: ["1.1"], related: ["1.20"]
+      },
+      {
+        id: "1.5", chapter: 1, section: "1A", type: "def",
+        titleZh: "$-\\alpha$、減法、$1/\\alpha$、除法", titleEn: "subtraction, division",
+        content: "對 $\\alpha,\\beta \\in \\mathbf{C}$：$-\\alpha$ 表示 $\\alpha$ 的唯一加法逆元，減法定義為 $\\beta-\\alpha = \\beta+(-\\alpha)$；對 $\\alpha \\neq 0$，$1/\\alpha$ 表示 $\\alpha$ 的唯一乘法逆元，除法定義為 $\\beta/\\alpha = \\beta(1/\\alpha)$。",
+        refs: ["1.3"], related: []
+      },
+      {
+        id: "1.6", chapter: 1, section: "1A", type: "not",
+        titleZh: "標量域 $\\mathbf{F}$", titleEn: "field, scalar",
+        content: "在全書中，$\\mathbf{F}$ 代表實數域 $\\mathbf{R}$ 或複數域 $\\mathbf{C}$。$\\mathbf{F}$ 中的元素稱為標量 (scalar)。",
+        refs: [], related: ["1.22"]
+      },
+      {
+        id: "1.8", chapter: 1, section: "1A", type: "def",
+        titleZh: "組、長度", titleEn: "list, length, n-tuple",
+        content: "設 $n$ 是非負整數，長度為 $n$ 的組是由 $n$ 個元素按一定順序排列而成的有限長度對象 $(z_1,\\dots,z_n)$，亦稱 $n$ 元組 ($n$-tuple)。兩組相等若且唯若長度相同且對應位置元素相同；與集合 (set) 不同，組中順序與重複皆有意義。空組 $()$ 的長度為 $0$。",
+        refs: [], related: []
+      },
+      {
+        id: "1.11", chapter: 1, section: "1A", type: "def",
+        titleZh: "$\\mathbf{F}^n$、座標", titleEn: "F^n, coordinate",
+        content: "$\\mathbf{F}^n$ 是全體具有 $n$ 個 $\\mathbf{F}$ 中元素的組所構成的集合：$$\\mathbf{F}^n = \\{(x_1,\\dots,x_n) : x_k \\in \\mathbf{F},\\ k=1,\\dots,n\\}.$$ 其中 $x_k$ 稱為 $(x_1,\\dots,x_n)$ 的第 $k$ 個座標 (coordinate)。",
+        refs: ["1.6", "1.8"], related: ["1.24"]
+      },
+      {
+        id: "1.13", chapter: 1, section: "1A", type: "def",
+        titleZh: "$\\mathbf{F}^n$ 中的加法", titleEn: "addition in F^n",
+        content: "$\\mathbf{F}^n$ 中的加法定義為將對應座標分別相加：$(x_1,\\dots,x_n)+(y_1,\\dots,y_n)=(x_1+y_1,\\dots,x_n+y_n)$。",
+        refs: ["1.11"], related: ["1.19"]
+      },
+      {
+        id: "1.14", chapter: 1, section: "1A", type: "thm",
+        titleZh: "$\\mathbf{F}^n$ 中加法的可交換性", titleEn: "commutativity of addition in F^n",
+        content: "對所有 $x,y \\in \\mathbf{F}^n$，都有 $x+y = y+x$。",
+        refs: ["1.3", "1.13"], related: []
+      },
+      {
+        id: "1.15", chapter: 1, section: "1A", type: "not",
+        titleZh: "零向量 $0$", titleEn: "zero vector 0",
+        content: "令 $0$ 表示長度為 $n$ 且所有座標皆為 $0$ 的組：$0 = (0,\\dots,0) \\in \\mathbf{F}^n$。",
+        refs: ["1.11"], related: ["1.26"]
+      },
+      {
+        id: "1.17", chapter: 1, section: "1A", type: "def",
+        titleZh: "$\\mathbf{F}^n$ 中的加法逆元、$-x$", titleEn: "additive inverse in F^n",
+        content: "對 $x \\in \\mathbf{F}^n$，$x$ 的加法逆元 $-x \\in \\mathbf{F}^n$ 是滿足 $x+(-x)=0$ 的向量，即 $-x = (-x_1,\\dots,-x_n)$。",
+        refs: ["1.13", "1.15"], related: ["1.27"]
+      },
+      {
+        id: "1.18", chapter: 1, section: "1A", type: "def",
+        titleZh: "$\\mathbf{F}^n$ 中的標量乘法", titleEn: "scalar multiplication in F^n",
+        content: "標量 $\\lambda \\in \\mathbf{F}$ 與向量 $(x_1,\\dots,x_n) \\in \\mathbf{F}^n$ 的乘積定義為將每個座標皆乘以 $\\lambda$：$\\lambda(x_1,\\dots,x_n)=(\\lambda x_1,\\dots,\\lambda x_n)$。",
+        refs: ["1.6", "1.11"], related: ["1.19"]
+      },
+      {
+        id: "1.19", chapter: 1, section: "1B", type: "def",
+        titleZh: "加法、標量乘法", titleEn: "addition, scalar multiplication",
+        content: "集合 $V$ 上的加法是將每一對 $u,v \\in V$ 對應到 $u+v \\in V$ 的函數；標量乘法是將每個 $\\lambda \\in \\mathbf{F}$ 與 $v \\in V$ 對應到 $\\lambda v \\in V$ 的函數。",
+        refs: [], related: ["1.13", "1.18"]
+      },
+      {
+        id: "1.20", chapter: 1, section: "1B", type: "def",
+        titleZh: "向量空間", titleEn: "vector space",
+        content: "向量空間是一個配備加法與標量乘法的集合 $V$，滿足六條公理：可交換性 (commutativity)、可結合性 (associativity)、加法恆等元 (additive identity: $\\exists 0\\in V,\\ v+0=v$)、加法逆元 (additive inverse)、乘法恆等元 (multiplicative identity: $1v=v$) 與分配性質 (distributive properties: $a(u+v)=au+av,\\ (a+b)v=av+bv$)。",
+        refs: ["1.19"], related: ["1.3", "1.33"]
+      },
+      {
+        id: "1.21", chapter: 1, section: "1B", type: "def",
+        titleZh: "向量、點", titleEn: "vector, point",
+        content: "向量空間 $V$ 中的元素被稱為向量 (vector) 或點 (point)。",
+        refs: ["1.20"], related: []
+      },
+      {
+        id: "1.22", chapter: 1, section: "1B", type: "def",
+        titleZh: "實向量空間、複向量空間", titleEn: "real vector space, complex vector space",
+        content: "$\\mathbf{R}$ 上的向量空間稱為實向量空間 (real vector space)；$\\mathbf{C}$ 上的向量空間稱為複向量空間 (complex vector space)。",
+        refs: ["1.20"], related: ["1.6"]
+      },
+      {
+        id: "1.24", chapter: 1, section: "1B", type: "not",
+        titleZh: "函數空間 $\\mathbf{F}^S$", titleEn: "function space F^S",
+        content: "若 $S$ 是非空集合，$\\mathbf{F}^S$ 表示從 $S$ 到 $\\mathbf{F}$ 的所有函數構成的向量空間，其加法與標量乘法按逐點定義：$(f+g)(x)=f(x)+g(x)$，$(\\lambda f)(x)=\\lambda f(x)$。",
+        refs: ["1.20"], related: ["1.11", "2.10"]
+      },
+      {
+        id: "1.26", chapter: 1, section: "1B", type: "thm",
+        titleZh: "加法恆等元唯一", titleEn: "unique additive identity",
+        content: "向量空間有唯一的加法恆等元 $0$。",
+        refs: ["1.20"], related: ["1.15"]
+      },
+      {
+        id: "1.27", chapter: 1, section: "1B", type: "thm",
+        titleZh: "加法逆元唯一", titleEn: "unique additive inverse",
+        content: "向量空間裡的每個元素 $v$ 都有唯一的加法逆元，記作 $-v$。",
+        refs: ["1.20", "1.26"], related: ["1.17"]
+      },
+      {
+        id: "1.30", chapter: 1, section: "1B", type: "thm",
+        titleZh: "數 $0$ 與向量相乘", titleEn: "0 times a vector",
+        content: "對每個 $v \\in V$，都有 $0v = 0$（左側為標量 $0$，右側為零向量 $0$）。",
+        refs: ["1.20", "1.27"], related: ["1.31"]
+      },
+      {
+        id: "1.31", chapter: 1, section: "1B", type: "thm",
+        titleZh: "數與向量 $0$ 相乘", titleEn: "a number times the vector 0",
+        content: "對每個標量 $a \\in \\mathbf{F}$，都有 $a0 = 0$。",
+        refs: ["1.20", "1.27"], related: ["1.30"]
+      },
+      {
+        id: "1.32", chapter: 1, section: "1B", type: "thm",
+        titleZh: "數 $-1$ 與向量相乘", titleEn: "-1 times a vector",
+        content: "對每個 $v \\in V$，都有 $(-1)v = -v$。",
+        refs: ["1.20", "1.27", "1.30"], related: []
+      },
+      {
+        id: "1.33", chapter: 1, section: "1C", type: "def",
+        titleZh: "子空間", titleEn: "subspace, linear subspace",
+        content: "若 $V$ 的子集 $U$ 在與 $V$ 相同的加法恆等元、加法和標量乘法運算下也是向量空間，則稱 $U$ 為 $V$ 的子空間 (subspace / linear subspace)。",
+        refs: ["1.20"], related: []
+      },
+      {
+        id: "1.34", chapter: 1, section: "1C", type: "thm",
+        titleZh: "子空間的條件", titleEn: "conditions for a subspace",
+        content: "$V$ 的子集 $U$ 是 $V$ 的子空間，若且唯若滿足三個條件：(1) 加法恆等元 (additive identity) $0 \\in U$；(2) 對加法封閉 (closed under addition)；(3) 對標量乘法封閉 (closed under scalar multiplication)。",
+        refs: ["1.32", "1.33"], related: ["2.6", "3.13", "3.18"]
+      },
+      {
+        id: "1.36", chapter: 1, section: "1C", type: "def",
+        titleZh: "子空間的和", titleEn: "sum of subspaces",
+        content: "設 $V_1,\\dots,V_m$ 是 $V$ 的子空間，其和定義為所有可能元素和構成的集合：$$V_1+\\cdots+V_m = \\{v_1+\\cdots+v_m : v_1\\in V_1,\\dots,v_m\\in V_m\\}.$$",
+        refs: ["1.33"], related: ["1.41"]
+      },
+      {
+        id: "1.40", chapter: 1, section: "1C", type: "thm",
+        titleZh: "子空間的和是包含這些子空間的最小子空間", titleEn: "sum of subspaces is the smallest containing subspace",
+        content: "設 $V_1,\\dots,V_m$ 是 $V$ 的子空間，則 $V_1+\\cdots+V_m$ 是包含 $V_1,\\dots,V_m$ 的最小子空間。",
+        refs: ["1.34", "1.36"], related: ["2.6"]
+      },
+      {
+        id: "1.41", chapter: 1, section: "1C", type: "def",
+        titleZh: "直和、$\\oplus$", titleEn: "direct sum",
+        content: "設 $V_1,\\dots,V_m$ 是 $V$ 的子空間。若 $V_1+\\cdots+V_m$ 中每個元素都能唯一地表示為 $v_1+\\cdots+v_m$ ($v_k \\in V_k$)，則稱此和為直和 (direct sum)，記作 $V_1 \\oplus \\cdots \\oplus V_m$。",
+        refs: ["1.36"], related: ["2.33", "3.94"]
+      },
+      {
+        id: "1.45", chapter: 1, section: "1C", type: "thm",
+        titleZh: "直和的條件", titleEn: "condition for a direct sum",
+        content: "$V_1+\\cdots+V_m$ 是直和，若且唯若將 $0$ 表示為 $v_1+\\cdots+v_m$ ($v_k \\in V_k$) 的唯一方式是每個 $v_k = 0$。",
+        refs: ["1.41"], related: ["2.15", "3.93"]
+      },
+      {
+        id: "1.46", chapter: 1, section: "1C", type: "thm",
+        titleZh: "兩個子空間的直和", titleEn: "direct sum of two subspaces",
+        content: "設 $U$ 和 $W$ 是 $V$ 的子空間，則 $U+W$ 是直和 $\\iff U \\cap W = \\{0\\}$。（註：多於兩個子空間時兩兩交為 $\\{0\\}$ 不足以保證直和。）",
+        refs: ["1.45"], related: ["2.43", "3.94"]
+      },
+
+      // ==================== Chapter 2 ====================
+      {
+        id: "2.2", chapter: 2, section: "2A", type: "def",
+        titleZh: "線性組合", titleEn: "linear combination",
+        content: "$V$ 中向量組 $v_1,\\dots,v_m$ 的線性組合是形如 $a_1v_1+\\cdots+a_mv_m$ 的向量，其中 $a_1,\\dots,a_m \\in \\mathbf{F}$。",
+        refs: [], related: ["2.4"]
+      },
+      {
+        id: "2.4", chapter: 2, section: "2A", type: "def",
+        titleZh: "張成空間", titleEn: "span, linear span",
+        content: "向量組 $v_1,\\dots,v_m$ 的所有線性組合構成的集合稱為其張成空間，記作 $\\operatorname{span}(v_1,\\dots,v_m)$。規定空向量組 $()$ 的張成空間為 $\\{0\\}$。",
+        refs: ["2.2"], related: ["1.36"]
+      },
+      {
+        id: "2.6", chapter: 2, section: "2A", type: "thm",
+        titleZh: "向量組的張成空間是最小的包含組中所有向量的子空間", titleEn: "span is the smallest containing subspace",
+        content: "$V$ 中向量組 $v_1,\\dots,v_m$ 的張成空間 $\\operatorname{span}(v_1,\\dots,v_m)$ 是包含這組所有向量的最小子空間。",
+        refs: ["1.34", "2.2", "2.4"], related: ["1.40"]
+      },
+      {
+        id: "2.7", chapter: 2, section: "2A", type: "def",
+        titleZh: "張成", titleEn: "spans",
+        content: "若 $\\operatorname{span}(v_1,\\dots,v_m) = V$，則稱向量組 $v_1,\\dots,v_m$ 張成 (spans) $V$。",
+        refs: ["2.4"], related: ["2.26"]
+      },
+      {
+        id: "2.9", chapter: 2, section: "2A", type: "def",
+        titleZh: "有限維向量空間", titleEn: "finite-dimensional vector space",
+        content: "如果一個向量空間可由其中某個（有限長度的）向量組張成，則稱該向量空間是有限維的。",
+        refs: ["1.8", "2.7"], related: ["2.13", "2.35"]
+      },
+      {
+        id: "2.10", chapter: 2, section: "2A", type: "def",
+        titleZh: "多項式、$\\mathcal{P}(\\mathbf{F})$", titleEn: "polynomial, P(F)",
+        content: "若函數 $p:\\mathbf{F}\\to\\mathbf{F}$ 存在 $a_0,\\dots,a_m \\in \\mathbf{F}$ 使 $p(z)=a_0+a_1z+\\cdots+a_mz^m$，稱 $p$ 為係數在 $\\mathbf{F}$ 中的多項式。全體此類多項式構成的向量空間記作 $\\mathcal{P}(\\mathbf{F})$。",
+        refs: [], related: ["1.24", "4.5"]
+      },
+      {
+        id: "2.11", chapter: 2, section: "2A", type: "def",
+        titleZh: "多項式的次數、$\\deg p$", titleEn: "degree of a polynomial",
+        content: "若 $p(z)=a_0+a_1z+\\cdots+a_mz^m$ 且 $a_m \\neq 0$，稱 $p$ 的次數為 $m$，記作 $\\deg p = m$。規定恆為 $0$ 的多項式次數為 $-\\infty$。",
+        refs: ["2.10"], related: ["4.8"]
+      },
+      {
+        id: "2.12", chapter: 2, section: "2A", type: "not",
+        titleZh: "$\\mathcal{P}_m(\\mathbf{F})$", titleEn: "P_m(F)",
+        content: "對非負整數 $m$，$\\mathcal{P}_m(\\mathbf{F})$ 表示係數在 $\\mathbf{F}$ 中且次數不高於 $m$ 的所有多項式構成的集合，它是有限維向量空間（維數為 $m+1$）。",
+        refs: ["2.9", "2.11"], related: ["2.35"]
+      },
+      {
+        id: "2.13", chapter: 2, section: "2A", type: "def",
+        titleZh: "無限維向量空間", titleEn: "infinite-dimensional vector space",
+        content: "不是有限維的向量空間稱為無限維向量空間（例如 $\\mathcal{P}(\\mathbf{F})$ 與 $\\mathbf{F}^\\infty$）。",
+        refs: ["2.9"], related: []
+      },
+      {
+        id: "2.15", chapter: 2, section: "2A", type: "def",
+        titleZh: "線性無關", titleEn: "linearly independent",
+        content: "對於 $V$ 中向量組 $v_1,\\dots,v_m$，若使 $a_1v_1+\\cdots+a_mv_m=0$ 成立的唯一標量選取方式是 $a_1=\\cdots=a_m=0$，則稱其線性無關。規定空向量組 $()$ 線性無關。",
+        refs: [], related: ["1.45", "2.17"]
+      },
+      {
+        id: "2.17", chapter: 2, section: "2A", type: "def",
+        titleZh: "線性相關", titleEn: "linearly dependent",
+        content: "不是線性無關的向量組稱為線性相關，即存在不全為 $0$ 的標量 $a_1,\\dots,a_m \\in \\mathbf{F}$ 使 $a_1v_1+\\cdots+a_mv_m=0$。",
+        refs: ["2.15"], related: []
+      },
+      {
+        id: "2.19", chapter: 2, section: "2A", type: "thm",
+        titleZh: "線性相關性引理", titleEn: "linear dependence lemma",
+        content: "設 $v_1,\\dots,v_m$ 是 $V$ 中的線性相關組，則存在 $k \\in \\{1,\\dots,m\\}$ 滿足 $v_k \\in \\operatorname{span}(v_1,\\dots,v_{k-1})$。進一步，從組中移除第 $k$ 項後，剩餘向量的張成空間仍等於 $\\operatorname{span}(v_1,\\dots,v_m)$。",
+        refs: ["2.4", "2.17"], related: ["2.30"]
+      },
+      {
+        id: "2.22", chapter: 2, section: "2A", type: "thm",
+        titleZh: "線性無關組的長度 $\\le$ 張成組的長度", titleEn: "length of linearly independent list <= length of spanning list",
+        content: "在有限維向量空間中，每個線性無關向量組的長度小於或等於每個張成向量組的長度。",
+        refs: ["2.9", "2.15", "2.19"], related: ["2.34"]
+      },
+      {
+        id: "2.25", chapter: 2, section: "2A", type: "thm",
+        titleZh: "有限維的子空間", titleEn: "subspace of finite-dimensional space",
+        content: "有限維向量空間的每個子空間都是有限維的。",
+        refs: ["1.33", "2.19", "2.22"], related: ["2.37"]
+      },
+      {
+        id: "2.26", chapter: 2, section: "2B", type: "def",
+        titleZh: "基", titleEn: "basis, standard basis",
+        content: "$V$ 中線性無關且張成 $V$ 的向量組稱為 $V$ 的基 (basis)。$\\mathbf{F}^n$ 與 $\\mathcal{P}_m(\\mathbf{F})$ 皆有標準基 (standard basis)。",
+        refs: ["2.7", "2.15"], related: ["6.32"]
+      },
+      {
+        id: "2.28", chapter: 2, section: "2B", type: "thm",
+        titleZh: "基的判定準則", titleEn: "criterion for basis",
+        content: "$V$ 中向量組 $v_1,\\dots,v_n$ 是 $V$ 的基，若且唯若每個 $v \\in V$ 都可以唯一地寫成 $v = a_1v_1+\\cdots+a_nv_n$ ($a_k \\in \\mathbf{F}$)。",
+        refs: ["2.15", "2.26"], related: ["3.4", "3.73"]
+      },
+      {
+        id: "2.30", chapter: 2, section: "2B", type: "thm",
+        titleZh: "每個張成組都包含基", titleEn: "spanning list contains a basis",
+        content: "向量空間中的每個張成組都能被削減成該向量空間的基。",
+        refs: ["2.19", "2.26"], related: ["2.32"]
+      },
+      {
+        id: "2.31", chapter: 2, section: "2B", type: "thm",
+        titleZh: "有限維向量空間的基", titleEn: "basis of finite-dimensional vector space",
+        content: "每個有限維向量空間都有基。",
+        refs: ["2.9", "2.30"], related: []
+      },
+      {
+        id: "2.32", chapter: 2, section: "2B", type: "thm",
+        titleZh: "每個線性無關組都可被擴充成基", titleEn: "linearly independent list extends to a basis",
+        content: "有限維向量空間中每個線性無關向量組都可被擴充成該向量空間的基。",
+        refs: ["2.30"], related: ["2.30"]
+      },
+      {
+        id: "2.33", chapter: 2, section: "2B", type: "thm",
+        titleZh: "$V$ 的每個子空間都是等於 $V$ 的直和的組成部分", titleEn: "every subspace of V is part of a direct sum equal to V",
+        content: "設 $V$ 是有限維的，$U$ 是 $V$ 的子空間，則存在 $V$ 的子空間 $W$ 使得 $V = U \\oplus W$。",
+        refs: ["1.46", "2.25", "2.31", "2.32"], related: ["1.41"]
+      },
+      {
+        id: "2.34", chapter: 2, section: "2C", type: "thm", topTen: true,
+        titleZh: "基的長度不依賴於基的選取", titleEn: "basis length does not depend on basis",
+        content: "有限維向量空間的任意兩個基都有相同的長度。",
+        refs: ["2.22", "2.26"], related: ["2.35"]
+      },
+      {
+        id: "2.35", chapter: 2, section: "2C", type: "def",
+        titleZh: "維數、$\\dim V$", titleEn: "dimension, dim V",
+        content: "有限維向量空間 $V$ 的維數 (dimension) 是其任意一個基的長度，記作 $\\dim V$。",
+        refs: ["2.31", "2.34"], related: ["3.70"]
+      },
+      {
+        id: "2.37", chapter: 2, section: "2C", type: "thm",
+        titleZh: "子空間的維數", titleEn: "dimension of a subspace",
+        content: "若 $V$ 是有限維的且 $U$ 是 $V$ 的子空間，則 $\\dim U \\le \\dim V$。",
+        refs: ["2.22", "2.25", "2.35"], related: ["2.39"]
+      },
+      {
+        id: "2.38", chapter: 2, section: "2C", type: "thm",
+        titleZh: "長度恰當的線性無關組是基", titleEn: "linearly independent list of the right length is a basis",
+        content: "設 $V$ 是有限維的，則 $V$ 中每個長度為 $\\dim V$ 的線性無關向量組都是 $V$ 的基。",
+        refs: ["2.32", "2.34", "2.35"], related: ["2.42"]
+      },
+      {
+        id: "2.39", chapter: 2, section: "2C", type: "thm",
+        titleZh: "某空間中與之維數相同的子空間等於這整個空間", titleEn: "subspace of same dimension equals whole space",
+        content: "設 $V$ 是有限維的，$U$ 是 $V$ 的子空間且滿足 $\\dim U = \\dim V$，則 $U = V$。",
+        refs: ["2.38"], related: ["2.37"]
+      },
+      {
+        id: "2.42", chapter: 2, section: "2C", type: "thm",
+        titleZh: "長度恰當的張成組是基", titleEn: "spanning list of the right length is a basis",
+        content: "設 $V$ 是有限維的，則 $V$ 中每個長度為 $\\dim V$ 的張成組都是 $V$ 的基。",
+        refs: ["2.30", "2.34", "2.35"], related: ["2.38"]
+      },
+      {
+        id: "2.43", chapter: 2, section: "2C", type: "thm",
+        titleZh: "子空間之和的維數", titleEn: "dimension of a sum of subspaces",
+        content: "若 $V_1$ 和 $V_2$ 是有限維向量空間的子空間，則 $$\\dim(V_1 + V_2) = \\dim V_1 + \\dim V_2 - \\dim(V_1 \\cap V_2).$$",
+        refs: ["2.32", "2.35"], related: ["1.46", "3.94"]
+      },
+
+      // ==================== Chapter 3 ====================
+      {
+        id: "3.1", chapter: 3, section: "3A", type: "def",
+        titleZh: "線性映射", titleEn: "linear map, linear transformation",
+        content: "從 $V$ 到 $W$ 的線性映射是滿足可加性 (additivity: $T(u+v)=Tu+Tv$) 與齊次性 (homogeneity: $T(\\lambda v)=\\lambda(Tv)$) 的函數 $T: V \\to W$。",
+        refs: [], related: ["5.1"]
+      },
+      {
+        id: "3.2", chapter: 3, section: "3A", type: "not",
+        titleZh: "$\\mathcal{L}(V,W)$、$\\mathcal{L}(V)$", titleEn: "L(V,W), L(V)",
+        content: "從 $V$ 到 $W$ 的全體線性映射構成的集合記作 $\\mathcal{L}(V,W)$；從 $V$ 到 $V$ 的全體線性映射記作 $\\mathcal{L}(V) = \\mathcal{L}(V,V)$。",
+        refs: ["3.1"], related: ["3.6", "5.1"]
+      },
+      {
+        id: "3.4", chapter: 3, section: "3A", type: "thm",
+        titleZh: "線性映射引理", titleEn: "linear map lemma",
+        content: "設 $v_1,\\dots,v_n$ 是 $V$ 的基且 $w_1,\\dots,w_n \\in W$，則存在唯一的線性映射 $T: V \\to W$ 使得對每個 $k=1,\\dots,n$ 都有 $Tv_k = w_k$。",
+        refs: ["2.28", "3.1"], related: ["3.31"]
+      },
+      {
+        id: "3.5", chapter: 3, section: "3A", type: "def",
+        titleZh: "$\\mathcal{L}(V,W)$ 上的加法和標量乘法", titleEn: "addition and scalar multiplication on L(V,W)",
+        content: "設 $S,T \\in \\mathcal{L}(V,W)$ 且 $\\lambda \\in \\mathbf{F}$，定義 $(S+T)(v) = Sv+Tv$ 及 $(\\lambda T)(v) = \\lambda(Tv)$。",
+        refs: ["3.2"], related: ["3.6"]
+      },
+      {
+        id: "3.6", chapter: 3, section: "3A", type: "thm",
+        titleZh: "$\\mathcal{L}(V,W)$ 是向量空間", titleEn: "L(V,W) is a vector space",
+        content: "配備 3.5 所定義的加法與標量乘法，$\\mathcal{L}(V,W)$ 構成一個向量空間。",
+        refs: ["1.20", "3.5"], related: ["3.71", "3.72"]
+      },
+      {
+        id: "3.7", chapter: 3, section: "3A", type: "def",
+        titleZh: "線性映射的乘積", titleEn: "product of linear maps",
+        content: "若 $T \\in \\mathcal{L}(U,V)$ 且 $S \\in \\mathcal{L}(V,W)$，定義乘積 $ST \\in \\mathcal{L}(U,W)$ 為函數複合：$(ST)(u) = S(Tu)$。",
+        refs: ["3.1"], related: ["3.41", "3.43"]
+      },
+      {
+        id: "3.8", chapter: 3, section: "3A", type: "thm",
+        titleZh: "線性映射乘積的代數性質", titleEn: "algebraic properties of products of linear maps",
+        content: "線性映射的乘積滿足可結合性 (associativity: $(T_1T_2)T_3=T_1(T_2T_3)$)、恆等元 (identity: $TI=IT=T$) 與分配性質 (distributive properties)，但一般不滿足交換律。",
+        refs: ["3.7"], related: ["5.71"]
+      },
+      {
+        id: "3.10", chapter: 3, section: "3A", type: "thm",
+        titleZh: "線性映射將 $0$ 映射為 $0$", titleEn: "linear maps take 0 to 0",
+        content: "對任一線性映射 $T \\in \\mathcal{L}(V,W)$，皆有 $T(0) = 0$。",
+        refs: ["3.1"], related: ["3.13", "3.15"]
+      },
+      {
+        id: "3.11", chapter: 3, section: "3B", type: "def",
+        titleZh: "零空間、$\\operatorname{null} T$", titleEn: "null space, kernel",
+        content: "對 $T \\in \\mathcal{L}(V,W)$，$T$ 的零空間 (null space / kernel) 定義為被 $T$ 映至 $0$ 的所有向量集合：$\\operatorname{null} T = \\{v \\in V : Tv = 0\\}$。",
+        refs: ["3.1"], related: ["3.16", "5.52"]
+      },
+      {
+        id: "3.13", chapter: 3, section: "3B", type: "thm",
+        titleZh: "零空間是子空間", titleEn: "null space is a subspace",
+        content: "對 $T \\in \\mathcal{L}(V,W)$，$\\operatorname{null} T$ 是 $V$ 的子空間。",
+        refs: ["1.34", "3.10", "3.11"], related: ["3.18"]
+      },
+      {
+        id: "3.14", chapter: 3, section: "3B", type: "def",
+        titleZh: "單射", titleEn: "injective, one-to-one",
+        content: "函數 $T: V \\to W$ 稱為單射 (injective / one-to-one)，若 $Tu = Tv$ 蘊涵 $u = v$。",
+        refs: [], related: ["3.19", "3.63"]
+      },
+      {
+        id: "3.15", chapter: 3, section: "3B", type: "thm",
+        titleZh: "單射性 $\\iff$ 零空間等於 $\\{0\\}$", titleEn: "injectivity is equivalent to null space equals {0}",
+        content: "設 $T \\in \\mathcal{L}(V,W)$，則 $T$ 是單射若且唯若 $\\operatorname{null} T = \\{0\\}$。",
+        refs: ["3.10", "3.11", "3.14"], related: ["3.65"]
+      },
+      {
+        id: "3.16", chapter: 3, section: "3B", type: "def",
+        titleZh: "值域", titleEn: "range",
+        content: "對 $T \\in \\mathcal{L}(V,W)$，$T$ 的值域 (range) 定義為 $\\operatorname{range} T = \\{Tv : v \\in V\\} \\subseteq W$。",
+        refs: ["3.1"], related: ["3.11"]
+      },
+      {
+        id: "3.18", chapter: 3, section: "3B", type: "thm",
+        titleZh: "值域是子空間", titleEn: "range is a subspace",
+        content: "若 $T \\in \\mathcal{L}(V,W)$，則 $\\operatorname{range} T$ 是 $W$ 的子空間。",
+        refs: ["1.34", "3.10", "3.16"], related: ["3.13"]
+      },
+      {
+        id: "3.19", chapter: 3, section: "3B", type: "def",
+        titleZh: "滿射", titleEn: "surjective, onto",
+        content: "若函數 $T: V \\to W$ 的值域等於 $W$（即 $\\operatorname{range} T = W$），則稱其為滿射 (surjective / onto)。",
+        refs: ["3.16"], related: ["3.14", "3.63"]
+      },
+      {
+        id: "3.21", chapter: 3, section: "3B", type: "thm", topTen: true,
+        titleZh: "線性映射基本定理", titleEn: "fundamental theorem of linear maps",
+        content: "設 $V$ 是有限維的且 $T \\in \\mathcal{L}(V,W)$，則 $\\operatorname{range} T$ 是有限維的，且 $$\\dim V = \\dim \\operatorname{null} T + \\dim \\operatorname{range} T.$$",
+        refs: ["2.32", "2.35", "3.13", "3.18"], related: ["3.65", "3.105"]
+      },
+      {
+        id: "3.22", chapter: 3, section: "3B", type: "thm",
+        titleZh: "映到更低維空間上的線性映射不是單射", titleEn: "linear map to lower-dimensional space is not injective",
+        content: "設 $V,W$ 是有限維向量空間且 $\\dim V > \\dim W$，則從 $V$ 到 $W$ 的線性映射一定不是單射。",
+        refs: ["2.37", "3.15", "3.21"], related: ["3.24", "3.26"]
+      },
+      {
+        id: "3.24", chapter: 3, section: "3B", type: "thm",
+        titleZh: "映到更高維空間上的線性映射不是滿射", titleEn: "linear map to higher-dimensional space is not surjective",
+        content: "設 $V,W$ 是有限維向量空間且 $\\dim V < \\dim W$，則從 $V$ 到 $W$ 的線性映射一定不是滿射。",
+        refs: ["3.19", "3.21"], related: ["3.22", "3.28"]
+      },
+      {
+        id: "3.26", chapter: 3, section: "3B", type: "thm",
+        titleZh: "齊次線性方程組", titleEn: "homogeneous system of linear equations",
+        content: "未知數個數多於方程個數的齊次線性方程組 (homogeneous linear equations) 必具有非零解。",
+        refs: ["3.15", "3.22"], related: ["3.28"]
+      },
+      {
+        id: "3.28", chapter: 3, section: "3B", type: "thm",
+        titleZh: "方程個數多於未知數個數的線性方程組", titleEn: "inhomogeneous system of linear equations",
+        content: "方程個數多於未知數個數的線性方程組，當常數項取某些值時必無解。",
+        refs: ["3.24"], related: ["3.26"]
+      },
+      {
+        id: "3.29", chapter: 3, section: "3C", type: "def",
+        titleZh: "矩陣、$A_{j,k}$", titleEn: "matrix",
+        content: "$m \\times n$ 矩陣 $A$ 是由 $\\mathbf{F}$ 中元素構成的 $m$ 行 $n$ 列矩形陣列，記號 $A_{j,k}$ 表示第 $j$ 行第 $k$ 列的元素。",
+        refs: [], related: ["3.31"]
+      },
+      {
+        id: "3.31", chapter: 3, section: "3C", type: "def",
+        titleZh: "線性映射的矩陣、$\\mathcal{M}(T)$", titleEn: "matrix of a linear map",
+        content: "設 $T \\in \\mathcal{L}(V,W)$，$v_1,\\dots,v_n$ 是 $V$ 的基，$w_1,\\dots,w_m$ 是 $W$ 的基。$T$ 關於這些基的矩陣是 $m \\times n$ 矩陣 $\\mathcal{M}(T)$，其元素 $A_{j,k}$ 由 $Tv_k = \\sum_{j=1}^m A_{j,k}w_j$ 定義。",
+        refs: ["3.4", "3.29"], related: ["5.35"]
+      },
+      {
+        id: "3.34", chapter: 3, section: "3C", type: "def",
+        titleZh: "矩陣加法", titleEn: "matrix addition",
+        content: "兩個相同大小的矩陣之和，是將兩矩陣對應位置上的元素相加所得的矩陣。",
+        refs: ["3.29"], related: ["3.35"]
+      },
+      {
+        id: "3.35", chapter: 3, section: "3C", type: "thm",
+        titleZh: "線性映射之和的矩陣", titleEn: "matrix of a sum of linear maps",
+        content: "設 $S,T \\in \\mathcal{L}(V,W)$（取相同基），則 $\\mathcal{M}(S+T) = \\mathcal{M}(S) + \\mathcal{M}(T)$。",
+        refs: ["3.31", "3.34"], related: ["3.38"]
+      },
+      {
+        id: "3.36", chapter: 3, section: "3C", type: "def",
+        titleZh: "矩陣的標量乘法", titleEn: "scalar multiplication of a matrix",
+        content: "標量 $\\lambda$ 與矩陣 $A$ 的乘積，是將 $A$ 的每個元素都乘以 $\\lambda$ 所得的矩陣。",
+        refs: ["3.29"], related: ["3.38"]
+      },
+      {
+        id: "3.38", chapter: 3, section: "3C", type: "thm",
+        titleZh: "標量與線性映射之積的矩陣", titleEn: "matrix of a scalar times a linear map",
+        content: "設 $\\lambda \\in \\mathbf{F}$ 且 $T \\in \\mathcal{L}(V,W)$，則 $\\mathcal{M}(\\lambda T) = \\lambda \\mathcal{M}(T)$。",
+        refs: ["3.31", "3.36"], related: ["3.35"]
+      },
+      {
+        id: "3.40", chapter: 3, section: "3C", type: "thm",
+        titleZh: "$\\dim \\mathbf{F}^{m,n} = mn$", titleEn: "dimension of F^{m,n}",
+        content: "全體元素屬於 $\\mathbf{F}$ 的 $m \\times n$ 矩陣構成的向量空間 $\\mathbf{F}^{m,n}$ 之維數為 $mn$。",
+        refs: ["2.35", "3.34", "3.36"], related: ["3.72"]
+      },
+      {
+        id: "3.41", chapter: 3, section: "3C", type: "def",
+        titleZh: "矩陣乘法", titleEn: "matrix multiplication",
+        content: "設 $A$ 是 $m \\times n$ 矩陣，$B$ 是 $n \\times p$ 矩陣，定義 $AB$ 為 $m \\times p$ 矩陣，其第 $j$ 行第 $k$ 列元素為 $$(AB)_{j,k} = \\sum_{r=1}^n A_{j,r}B_{r,k}.$$",
+        refs: ["3.29"], related: ["3.43"]
+      },
+      {
+        id: "3.43", chapter: 3, section: "3C", type: "thm",
+        titleZh: "線性映射之積的矩陣", titleEn: "matrix of product of linear maps",
+        content: "若 $T \\in \\mathcal{L}(U,V)$ 且 $S \\in \\mathcal{L}(V,W)$，則 $\\mathcal{M}(ST) = \\mathcal{M}(S)\\mathcal{M}(T)$。",
+        refs: ["3.7", "3.31", "3.41"], related: ["3.81"]
+      },
+      {
+        id: "3.46", chapter: 3, section: "3C", type: "thm",
+        titleZh: "矩陣之積的元素等於行乘以列", titleEn: "entry of matrix product equals row times column",
+        content: "對 $1 \\le j \\le m, 1 \\le k \\le p$，有 $(AB)_{j,k} = A_{j,\\cdot} B_{\\cdot,k}$。",
+        refs: ["3.41"], related: ["3.48"]
+      },
+      {
+        id: "3.48", chapter: 3, section: "3C", type: "thm",
+        titleZh: "矩陣之積的列等於矩陣與列之積", titleEn: "column of matrix product equals matrix times column",
+        content: "對 $1 \\le k \\le p$，有 $(AB)_{\\cdot,k} = A B_{\\cdot,k}$。",
+        refs: ["3.41"], related: ["3.50", "3.51"]
+      },
+      {
+        id: "3.50", chapter: 3, section: "3C", type: "thm",
+        titleZh: "列的線性組合", titleEn: "linear combination of columns",
+        content: "若 $A$ 是 $m\\times n$ 矩陣且 $b = (b_1,\\dots,b_n)^t$ 是 $n\\times 1$ 矩陣，則 $Ab = b_1 A_{\\cdot,1} + \\cdots + b_n A_{\\cdot,n}$。",
+        refs: ["3.41"], related: ["3.51", "3.76"]
+      },
+      {
+        id: "3.51", chapter: 3, section: "3C", type: "thm",
+        titleZh: "將矩陣乘法視為列或行的線性組合", titleEn: "matrix multiplication as linear combinations of columns or rows",
+        content: "對 $m\\times c$ 矩陣 $C$ 與 $c\\times n$ 矩陣 $R$：(a) $CR$ 的第 $k$ 列是 $C$ 各列的線性組合，係數來自 $R$ 的第 $k$ 列；(b) $CR$ 的第 $j$ 行是 $R$ 各行的線性組合，係數來自 $C$ 的第 $j$ 行。",
+        refs: ["3.48", "3.50"], related: ["3.56", "3.57"]
+      },
+      {
+        id: "3.52", chapter: 3, section: "3C", type: "def",
+        titleZh: "列秩、行秩", titleEn: "column rank, row rank",
+        content: "矩陣 $A \\in \\mathbf{F}^{m,n}$ 的列秩 (column rank) 是 $A$ 各列在 $\\mathbf{F}^{m,1}$ 中張成空間的維數；行秩 (row rank) 是 $A$ 各行在 $\\mathbf{F}^{1,n}$ 中張成空間的維數。",
+        refs: ["2.35", "3.29"], related: ["3.57", "3.58"]
+      },
+      {
+        id: "3.54", chapter: 3, section: "3C", type: "def",
+        titleZh: "轉置、$A^t$", titleEn: "transpose",
+        content: "矩陣 $A$ 的轉置 $A^t$ 是互換 $A$ 的行與列所得的矩陣，即 $(A^t)_{k,j} = A_{j,k}$。",
+        refs: ["3.29"], related: ["3.132"]
+      },
+      {
+        id: "3.56", chapter: 3, section: "3C", type: "thm",
+        titleZh: "行列分解", titleEn: "column-row factorization",
+        content: "設 $A$ 是列秩 $c \\ge 1$ 的 $m \\times n$ 矩陣，則存在 $m \\times c$ 矩陣 $C$ 和 $c \\times n$ 矩陣 $R$ 使得 $A = CR$。",
+        refs: ["2.30", "3.51", "3.52"], related: ["3.57"]
+      },
+      {
+        id: "3.57", chapter: 3, section: "3C", type: "thm",
+        titleZh: "列秩等於行秩", titleEn: "column rank equals row rank",
+        content: "對任意 $A \\in \\mathbf{F}^{m,n}$，$A$ 的列秩等於 $A$ 的行秩。",
+        refs: ["3.51", "3.54", "3.56"], related: ["3.133"]
+      },
+      {
+        id: "3.58", chapter: 3, section: "3C", type: "def",
+        titleZh: "秩", titleEn: "rank",
+        content: "矩陣 $A \\in \\mathbf{F}^{m,n}$ 的秩 (rank) 定義為 $A$ 的列秩（亦等於其行秩）。",
+        refs: ["3.52", "3.57"], related: ["3.78"]
+      },
+      {
+        id: "3.59", chapter: 3, section: "3D", type: "def",
+        titleZh: "可逆的、逆", titleEn: "invertible, inverse",
+        content: "對 $T \\in \\mathcal{L}(V,W)$，若存在 $S \\in \\mathcal{L}(W,V)$ 使 $ST = I$（$V$ 上恆等算子）且 $TS = I$（$W$ 上恆等算子），則稱 $T$ 可逆 (invertible)，$S$ 稱為 $T$ 的逆 (inverse)。",
+        refs: ["3.7"], related: ["3.69", "3.80"]
+      },
+      {
+        id: "3.60", chapter: 3, section: "3D", type: "thm",
+        titleZh: "逆是唯一的（記作 $T^{-1}$）", titleEn: "inverse is unique",
+        content: "可逆線性映射具有唯一的逆，記作 $T^{-1}$ (3.61)。",
+        refs: ["3.8", "3.59"], related: ["3.86"]
+      },
+      {
+        id: "3.63", chapter: 3, section: "3D", type: "thm",
+        titleZh: "可逆性 $\\iff$ 單射性和滿射性", titleEn: "invertibility is equivalent to injectivity and surjectivity",
+        content: "一個線性映射是可逆的，若且唯若它既是單射又是滿射。",
+        refs: ["3.14", "3.19", "3.59"], related: ["3.65"]
+      },
+      {
+        id: "3.65", chapter: 3, section: "3D", type: "thm",
+        titleZh: "若 $\\dim V = \\dim W < \\infty$，則單射性與滿射性等價", titleEn: "injectivity is equivalent to surjectivity if dim V = dim W < infinity",
+        content: "設 $V,W$ 是有限維向量空間，$\\dim V = \\dim W$，且 $T \\in \\mathcal{L}(V,W)$，則：$$T \\text{ 可逆} \\iff T \\text{ 是單射} \\iff T \\text{ 是滿射}.$$",
+        refs: ["2.39", "3.15", "3.21", "3.63"], related: ["5.7"]
+      },
+      {
+        id: "3.68", chapter: 3, section: "3D", type: "thm",
+        titleZh: "$ST=I \\iff TS=I$（同維數有限維空間）", titleEn: "ST = I iff TS = I",
+        content: "設 $V,W$ 是維數相同的有限維向量空間，$S \\in \\mathcal{L}(W,V)$ 且 $T \\in \\mathcal{L}(V,W)$，則 $ST=I \\iff TS=I$。",
+        refs: ["3.15", "3.65"], related: []
+      },
+      {
+        id: "3.69", chapter: 3, section: "3D", type: "def",
+        titleZh: "同構、同構的", titleEn: "isomorphism, isomorphic",
+        content: "同構 (isomorphism) 即是可逆線性映射。若兩向量空間之間存在同構，則稱它們是同構的 (isomorphic)。",
+        refs: ["3.59"], related: ["3.70"]
+      },
+      {
+        id: "3.70", chapter: 3, section: "3D", type: "thm",
+        titleZh: "維數表明了向量空間是否同構", titleEn: "dimension shows whether vector spaces are isomorphic",
+        content: "$\\mathbf{F}$ 上兩個有限維向量空間同構，若且唯若它們的維數相同。",
+        refs: ["2.35", "3.21", "3.63", "3.69"], related: []
+      },
+      {
+        id: "3.71", chapter: 3, section: "3D", type: "thm",
+        titleZh: "$\\mathcal{L}(V,W)$ 與 $\\mathbf{F}^{m,n}$ 同構", titleEn: "L(V,W) and F^{m,n} are isomorphic",
+        content: "選定 $V$ 與 $W$ 的基後，映射 $\\mathcal{M}$ 是 $\\mathcal{L}(V,W)$ 與 $\\mathbf{F}^{m,n}$ 之間的同構。",
+        refs: ["3.4", "3.15", "3.35", "3.38", "3.69"], related: ["3.72"]
+      },
+      {
+        id: "3.72", chapter: 3, section: "3D", type: "thm",
+        titleZh: "$\\dim \\mathcal{L}(V,W) = (\\dim V)(\\dim W)$", titleEn: "dimension of L(V,W)",
+        content: "設 $V,W$ 是有限維向量空間，則 $\\mathcal{L}(V,W)$ 有限維且 $\\dim \\mathcal{L}(V,W) = (\\dim V)(\\dim W)$。",
+        refs: ["3.40", "3.70", "3.71"], related: ["3.111"]
+      },
+      {
+        id: "3.73", chapter: 3, section: "3D", type: "def",
+        titleZh: "向量的矩陣、$\\mathcal{M}(v)$", titleEn: "matrix of a vector",
+        content: "設 $v_1,\\dots,v_n$ 是 $V$ 的基，若 $v = b_1v_1+\\cdots+b_nv_n$，則 $v$ 關於該基的矩陣為 $n \\times 1$ 列向量 $\\mathcal{M}(v) = (b_1,\\dots,b_n)^t$。",
+        refs: ["2.28", "3.29"], related: ["3.76"]
+      },
+      {
+        id: "3.75", chapter: 3, section: "3D", type: "thm",
+        titleZh: "$\\mathcal{M}(T)_{\\cdot,k} = \\mathcal{M}(Tv_k)$", titleEn: "k-th column of M(T) equals M(Tv_k)",
+        content: "$\\mathcal{M}(T)$ 的第 $k$ 列等於向量 $Tv_k$ 關於 $W$ 之基的矩陣 $\\mathcal{M}(Tv_k)$。",
+        refs: ["3.31", "3.73"], related: ["3.76"]
+      },
+      {
+        id: "3.76", chapter: 3, section: "3D", type: "thm",
+        titleZh: "線性映射的作用就像矩陣乘法", titleEn: "linear maps act like matrix multiplication",
+        content: "對任意 $T \\in \\mathcal{L}(V,W)$ 與 $v \\in V$，皆有 $\\mathcal{M}(Tv) = \\mathcal{M}(T)\\mathcal{M}(v)$。",
+        refs: ["3.50", "3.73", "3.75"], related: []
+      },
+      {
+        id: "3.78", chapter: 3, section: "3D", type: "thm",
+        titleZh: "$\\operatorname{range} T$ 的維數等於 $\\mathcal{M}(T)$ 的列秩", titleEn: "dimension of range T equals column rank of M(T)",
+        content: "設 $V,W$ 有限維且 $T \\in \\mathcal{L}(V,W)$，則 $\\dim \\operatorname{range} T$ 等於 $\\mathcal{M}(T)$ 的列秩（不依賴於基的選取）。",
+        refs: ["3.52", "3.73", "3.75"], related: ["3.133"]
+      },
+      {
+        id: "3.79", chapter: 3, section: "3D", type: "def",
+        titleZh: "恆等矩陣 $I$ 與可逆方陣 $A^{-1}$ (3.80)", titleEn: "identity matrix, invertible / nonsingular matrix",
+        content: "對角線上全為 $1$、其餘為 $0$ 的 $n \\times n$ 方陣稱為恆等矩陣 $I$ (3.79)。若存在同大小方陣 $B$ 使 $AB=BA=I$，則稱方陣 $A$ 可逆 (invertible / nonsingular)，並記 $B = A^{-1}$ (3.80)。",
+        refs: ["3.29", "3.41"], related: ["3.59"]
+      },
+      {
+        id: "3.81", chapter: 3, section: "3D", type: "thm",
+        titleZh: "顯式寫出基的線性映射之積的矩陣", titleEn: "matrix of product of linear maps (explicit bases)",
+        content: "$\\mathcal{M}(ST, (u_1,\\dots,u_m), (w_1,\\dots,w_p)) = \\mathcal{M}(S, (v_1,\\dots,v_n), (w_1,\\dots,w_p)) \\mathcal{M}(T, (u_1,\\dots,u_m), (v_1,\\dots,v_n))$。",
+        refs: ["3.43"], related: ["3.84"]
+      },
+      {
+        id: "3.82", chapter: 3, section: "3D", type: "thm",
+        titleZh: "恆等算子關於兩個基的矩陣互為逆矩陣", titleEn: "change-of-basis matrices are inverses",
+        content: "對 $V$ 的兩個基 $u_1,\\dots,u_n$ 與 $v_1,\\dots,v_n$，矩陣 $\\mathcal{M}(I, (u_k), (v_k))$ 與 $\\mathcal{M}(I, (v_k), (u_k))$ 皆可逆且互為逆矩陣。",
+        refs: ["3.79", "3.81"], related: ["3.84"]
+      },
+      {
+        id: "3.84", chapter: 3, section: "3D", type: "thm",
+        titleZh: "換基公式", titleEn: "change-of-basis formula",
+        content: "設 $T \\in \\mathcal{L}(V)$，$A = \\mathcal{M}(T, (u_1,\\dots,u_n))$，$B = \\mathcal{M}(T, (v_1,\\dots,v_n))$，$C = \\mathcal{M}(I, (u_1,\\dots,u_n), (v_1,\\dots,v_n))$，則 $$A = C^{-1}BC.$$",
+        refs: ["3.81", "3.82"], related: []
+      },
+      {
+        id: "3.86", chapter: 3, section: "3D", type: "thm",
+        titleZh: "逆的矩陣等於矩陣的逆", titleEn: "matrix of inverse equals inverse of matrix",
+        content: "若 $T \\in \\mathcal{L}(V)$ 可逆，則關於同一基有 $\\mathcal{M}(T^{-1}) = (\\mathcal{M}(T))^{-1}$。",
+        refs: ["3.60", "3.79", "3.81"], related: []
+      },
+      {
+        id: "3.87", chapter: 3, section: "3E", type: "def",
+        titleZh: "向量空間的積與其向量空間結構 (3.89)", titleEn: "product of vector spaces",
+        content: "乘積 $V_1 \\times \\cdots \\times V_m = \\{(v_1,\\dots,v_m) : v_k \\in V_k\\}$，配備逐座標加法與標量乘法，構成 $\\mathbf{F}$ 上的向量空間 (3.89)。",
+        refs: ["1.20"], related: ["3.92"]
+      },
+      {
+        id: "3.92", chapter: 3, section: "3E", type: "thm",
+        titleZh: "向量空間之積的維數是各向量空間維數之和", titleEn: "dimension of a product is the sum of dimensions",
+        content: "設 $V_1,\\dots,V_m$ 有限維，則 $\\dim(V_1 \\times \\cdots \\times V_m) = \\dim V_1 + \\cdots + \\dim V_m$。",
+        refs: ["2.35", "3.87"], related: ["3.94"]
+      },
+      {
+        id: "3.93", chapter: 3, section: "3E", type: "thm",
+        titleZh: "積與直和", titleEn: "products and direct sums",
+        content: "設 $V_1,\\dots,V_m$ 是 $V$ 的子空間，定義線性映射 $\\Gamma: V_1\\times\\cdots\\times V_m \\to V_1+\\cdots+V_m$ 為 $\\Gamma(v_1,\\dots,v_m)=v_1+\\cdots+v_m$，則 $V_1+\\cdots+V_m$ 是直和 $\\iff \\Gamma$ 是單射。",
+        refs: ["1.45", "3.15", "3.87"], related: ["3.94"]
+      },
+      {
+        id: "3.94", chapter: 3, section: "3E", type: "thm",
+        titleZh: "向量空間的和是直和 $\\iff$ 維數等於各求和項維數之和", titleEn: "sum is direct sum iff dimension equals sum of dimensions",
+        content: "設 $V$ 有限維，$V_1,\\dots,V_m$ 是 $V$ 的子空間，則 $V_1+\\cdots+V_m$ 是直和，若且唯若 $$\\dim(V_1+\\cdots+V_m) = \\dim V_1 + \\cdots + \\dim V_m.$$",
+        refs: ["3.21", "3.92", "3.93"], related: ["1.46", "2.43"]
+      },
+      {
+        id: "3.97", chapter: 3, section: "3E", type: "def",
+        titleZh: "平移 $v+U$ 與商空間 $V/U$ (3.99)", titleEn: "translate, quotient space",
+        content: "集合 $v+U = \\{v+u : u \\in U\\}$ 稱為 $U$ 的一個平移 (translate, 3.97)。子空間 $U$ 的所有平移構成的集合稱為商空間 (quotient space, 3.99)：$V/U = \\{v+U : v \\in V\\}$。",
+        refs: ["1.33"], related: ["3.101"]
+      },
+      {
+        id: "3.101", chapter: 3, section: "3E", type: "thm",
+        titleZh: "子空間的兩個平移要麼相等要麼不相交", titleEn: "two translates of a subspace are equal or disjoint",
+        content: "設 $U$ 是 $V$ 的子空間且 $v,w \\in V$，則 $$v-w \\in U \\iff v+U = w+U \\iff (v+U)\\cap(w+U) \\neq \\emptyset.$$",
+        refs: ["3.97"], related: ["3.103"]
+      },
+      {
+        id: "3.103", chapter: 3, section: "3E", type: "thm",
+        titleZh: "商空間是向量空間（含運算定義 3.102）", titleEn: "quotient space is a vector space",
+        content: "在 $(v+U)+(w+U)=(v+w)+U$ 與 $\\lambda(v+U)=(\\lambda v)+U$ 的定義 (3.102) 下，$V/U$ 是定義完善的向量空間。",
+        refs: ["1.20", "3.97", "3.101"], related: ["3.104"]
+      },
+      {
+        id: "3.104", chapter: 3, section: "3E", type: "def",
+        titleZh: "商映射、$\\pi$", titleEn: "quotient map",
+        content: "設 $U$ 是 $V$ 的子空間，商映射 $\\pi: V \\to V/U$ 定義為 $\\pi(v) = v+U$。",
+        refs: ["3.1", "3.103"], related: ["3.105", "3.107"]
+      },
+      {
+        id: "3.105", chapter: 3, section: "3E", type: "thm",
+        titleZh: "商空間的維數", titleEn: "dimension of a quotient space",
+        content: "設 $V$ 有限維且 $U$ 是 $V$ 的子空間，則 $\\dim V/U = \\dim V - \\dim U$。",
+        refs: ["3.21", "3.101", "3.104"], related: ["3.125"]
+      },
+      {
+        id: "3.107", chapter: 3, section: "3E", type: "thm",
+        titleZh: "$\\tilde{T}$ 的零空間和值域（含記號 3.106）", titleEn: "null space and range of T-tilde",
+        content: "對 $T \\in \\mathcal{L}(V,W)$，定義 $\\tilde{T}: V/(\\operatorname{null} T) \\to W$ 為 $\\tilde{T}(v+\\operatorname{null} T)=Tv$ (3.106)。則：(a) $\\tilde{T}\\circ\\pi=T$；(b) $\\tilde{T}$ 是單射；(c) $\\operatorname{range}\\tilde{T} = \\operatorname{range} T$；(d) $V/(\\operatorname{null} T)$ 與 $\\operatorname{range} T$ 同構。",
+        refs: ["3.69", "3.101", "3.104"], related: ["3.21"]
+      },
+      {
+        id: "3.108", chapter: 3, section: "3F", type: "def",
+        titleZh: "線性泛函", titleEn: "linear functional",
+        content: "$V$ 上的線性泛函是從 $V$ 到標量域 $\\mathbf{F}$ 的線性映射，即 $\\mathcal{L}(V,\\mathbf{F})$ 的元素。",
+        refs: ["3.2"], related: ["3.110"]
+      },
+      {
+        id: "3.110", chapter: 3, section: "3F", type: "def",
+        titleZh: "對偶空間、$V'$", titleEn: "dual space",
+        content: "$V$ 的對偶空間記作 $V'$，是 $V$ 上全體線性泛函構成的向量空間，即 $V' = \\mathcal{L}(V,\\mathbf{F})$。",
+        refs: ["3.108"], related: ["3.111"]
+      },
+      {
+        id: "3.111", chapter: 3, section: "3F", type: "thm",
+        titleZh: "$\\dim V' = \\dim V$", titleEn: "dimension of dual space",
+        content: "若 $V$ 是有限維向量空間，則 $V'$ 也是有限維的，且 $\\dim V' = \\dim V$。",
+        refs: ["3.72", "3.110"], related: []
+      },
+      {
+        id: "3.112", chapter: 3, section: "3F", type: "def",
+        titleZh: "對偶基", titleEn: "dual basis",
+        content: "若 $v_1,\\dots,v_n$ 是 $V$ 的基，其對偶基是 $V'$ 中的線性泛函組 $\\varphi_1,\\dots,\\varphi_n$，滿足 $\\varphi_j(v_k) = 1$ (若 $k=j$) 與 $0$ (若 $k \\neq j$)。",
+        refs: ["3.4", "3.110"], related: ["3.114", "3.116"]
+      },
+      {
+        id: "3.114", chapter: 3, section: "3F", type: "thm",
+        titleZh: "對偶基給出了線性組合的係數", titleEn: "dual basis gives coefficients for linear combination",
+        content: "設 $v_1,\\dots,v_n$ 是 $V$ 的基，$\\varphi_1,\\dots,\\varphi_n$ 是其對偶基，則對每個 $v \\in V$ 都有 $v = \\varphi_1(v)v_1 + \\cdots + \\varphi_n(v)v_n$。",
+        refs: ["3.112"], related: []
+      },
+      {
+        id: "3.116", chapter: 3, section: "3F", type: "thm",
+        titleZh: "對偶基是對偶空間的基", titleEn: "dual basis is a basis of the dual space",
+        content: "若 $V$ 有限維，則 $V$ 的任意基的對偶基是 $V'$ 的基。",
+        refs: ["2.38", "3.111", "3.112"], related: []
+      },
+      {
+        id: "3.118", chapter: 3, section: "3F", type: "def",
+        titleZh: "對偶映射、$T'$", titleEn: "dual map",
+        content: "設 $T \\in \\mathcal{L}(V,W)$，$T$ 的對偶映射 $T' \\in \\mathcal{L}(W',V')$ 定義為：對每個 $\\varphi \\in W'$，$T'(\\varphi) = \\varphi \\circ T$。",
+        refs: ["3.110"], related: ["3.120", "3.132"]
+      },
+      {
+        id: "3.120", chapter: 3, section: "3F", type: "thm",
+        titleZh: "對偶映射的代數性質", titleEn: "algebraic properties of dual maps",
+        content: "(a) $(S+T)' = S'+T'$；(b) $(\\lambda T)' = \\lambda T'$；(c) $(ST)' = T'S'$（注意複合順序反轉）。",
+        refs: ["3.118"], related: []
+      },
+      {
+        id: "3.121", chapter: 3, section: "3F", type: "def",
+        titleZh: "零化子、$U^0$", titleEn: "annihilator",
+        content: "對 $U \\subseteq V$，$U$ 的零化子 (annihilator) 定義為 $U^0 = \\{\\varphi \\in V' : \\forall u \\in U,\\ \\varphi(u) = 0\\}$。",
+        refs: ["3.110"], related: ["3.124", "3.125"]
+      },
+      {
+        id: "3.124", chapter: 3, section: "3F", type: "thm",
+        titleZh: "零化子是子空間", titleEn: "annihilator is a subspace",
+        content: "對任意 $U \\subseteq V$，$U^0$ 是 $V'$ 的子空間。",
+        refs: ["1.34", "3.121"], related: []
+      },
+      {
+        id: "3.125", chapter: 3, section: "3F", type: "thm",
+        titleZh: "零化子的維數", titleEn: "dimension of the annihilator",
+        content: "設 $V$ 有限維且 $U$ 是 $V$ 的子空間，則 $\\dim U^0 = \\dim V - \\dim U$。",
+        refs: ["3.21", "3.111", "3.121"], related: ["3.105"]
+      },
+      {
+        id: "3.127", chapter: 3, section: "3F", type: "thm",
+        titleZh: "零化子等於 $\\{0\\}$ 或整個空間的條件", titleEn: "condition for annihilator to equal {0} or V'",
+        content: "設 $V$ 有限維且 $U$ 是 $V$ 的子空間，則：(a) $U^0 = \\{0\\} \\iff U = V$；(b) $U^0 = V' \\iff U = \\{0\\}$。",
+        refs: ["2.39", "3.111", "3.125"], related: []
+      },
+      {
+        id: "3.128", chapter: 3, section: "3F", type: "thm",
+        titleZh: "$T'$ 的零空間", titleEn: "null space of T'",
+        content: "設 $V,W$ 有限維且 $T \\in \\mathcal{L}(V,W)$，則：(a) $\\operatorname{null} T' = (\\operatorname{range} T)^0$；(b) $\\dim \\operatorname{null} T' = \\dim \\operatorname{null} T + \\dim W - \\dim V$。",
+        refs: ["3.21", "3.118", "3.121", "3.125"], related: ["3.130"]
+      },
+      {
+        id: "3.129", chapter: 3, section: "3F", type: "thm",
+        titleZh: "$T$ 是滿射 $\\iff T'$ 是單射", titleEn: "T surjective iff T' injective",
+        content: "設 $V,W$ 有限維且 $T \\in \\mathcal{L}(V,W)$，則 $T$ 是滿射若且唯若 $T'$ 是單射。",
+        refs: ["3.15", "3.127", "3.128"], related: ["3.131"]
+      },
+      {
+        id: "3.130", chapter: 3, section: "3F", type: "thm",
+        titleZh: "$T'$ 的值域", titleEn: "range of T'",
+        content: "設 $V,W$ 有限維且 $T \\in \\mathcal{L}(V,W)$，則：(a) $\\dim \\operatorname{range} T' = \\dim \\operatorname{range} T$；(b) $\\operatorname{range} T' = (\\operatorname{null} T)^0$。",
+        refs: ["3.21", "3.111", "3.125", "3.128"], related: ["3.128"]
+      },
+      {
+        id: "3.131", chapter: 3, section: "3F", type: "thm",
+        titleZh: "$T$ 是單射 $\\iff T'$ 是滿射", titleEn: "T injective iff T' surjective",
+        content: "設 $V,W$ 有限維且 $T \\in \\mathcal{L}(V,W)$，則 $T$ 是單射若且唯若 $T'$ 是滿射。",
+        refs: ["3.15", "3.127", "3.130"], related: ["3.129"]
+      },
+      {
+        id: "3.132", chapter: 3, section: "3F", type: "thm",
+        titleZh: "$T'$ 的矩陣是 $T$ 的矩陣的轉置", titleEn: "matrix of T' is transpose of matrix of T",
+        content: "關於 $V,W$ 的基及其對偶基，有 $\\mathcal{M}(T') = (\\mathcal{M}(T))^t$。",
+        refs: ["3.31", "3.54", "3.112", "3.118"], related: ["3.133"]
+      },
+      {
+        id: "3.133", chapter: 3, section: "3F", type: "thm",
+        titleZh: "列秩等於行秩（對偶證法）", titleEn: "column rank equals row rank (duality proof)",
+        content: "利用對偶映射的性質 $\\dim \\operatorname{range} T = \\dim \\operatorname{range} T'$ 與 $\\mathcal{M}(T') = (\\mathcal{M}(T))^t$，再次證明任意矩陣 $A \\in \\mathbf{F}^{m,n}$ 的列秩等於行秩。",
+        refs: ["3.78", "3.130", "3.132"], related: ["3.57"]
+      },
+
+      // ==================== Chapter 4 ====================
+      {
+        id: "4.1", chapter: 4, section: "4", type: "def",
+        titleZh: "實部 $\\operatorname{Re} z$、虛部 $\\operatorname{Im} z$", titleEn: "real part, imaginary part",
+        content: "設 $z = a + bi$ ($a,b \\in \\mathbf{R}$)，定義實部 $\\operatorname{Re} z = a$，虛部 $\\operatorname{Im} z = b$。",
+        refs: ["1.1"], related: ["4.2"]
+      },
+      {
+        id: "4.2", chapter: 4, section: "4", type: "def",
+        titleZh: "複共軛 $\\bar{z}$、絕對值 $|z|$", titleEn: "complex conjugate, absolute value",
+        content: "設 $z \\in \\mathbf{C}$，複共軛定義為 $\\bar{z} = \\operatorname{Re} z - (\\operatorname{Im} z)i$；絕對值定義為 $|z| = \\sqrt{(\\operatorname{Re} z)^2 + (\\operatorname{Im} z)^2}$。",
+        refs: ["4.1"], related: ["4.4"]
+      },
+      {
+        id: "4.4", chapter: 4, section: "4", type: "thm",
+        titleZh: "複數的性質", titleEn: "properties of complex numbers",
+        content: "包含 $z+\\bar{z}=2\\operatorname{Re} z$、$z-\\bar{z}=2(\\operatorname{Im} z)i$、$z\\bar{z}=|z|^2$、複共軛的可加與可乘性、$|\\bar{z}|=|z|$、$|wz|=|w||z|$，以及三角不等式 (triangle inequality) $|w+z| \\le |w|+|z|$。",
+        refs: ["4.2"], related: ["6.14"]
+      },
+      {
+        id: "4.5", chapter: 4, section: "4", type: "def",
+        titleZh: "多項式的零點", titleEn: "zero of a polynomial, root",
+        content: "若數 $\\lambda \\in \\mathbf{F}$ 滿足 $p(\\lambda)=0$，則稱 $\\lambda$ 為多項式 $p \\in \\mathcal{P}(\\mathbf{F})$ 的零點 (zero) 或根 (root)。",
+        refs: ["2.10"], related: ["4.6", "5.27"]
+      },
+      {
+        id: "4.6", chapter: 4, section: "4", type: "thm",
+        titleZh: "多項式的每個零點都對應一個一次因式", titleEn: "each zero of a polynomial corresponds to a degree-1 factor",
+        content: "設 $p \\in \\mathcal{P}(\\mathbf{F})$ 次數為 $m \\ge 1$，$\\lambda \\in \\mathbf{F}$。則 $p(\\lambda)=0$ 若且唯若存在次數為 $m-1$ 的多項式 $q$ 使得 $p(z)=(z-\\lambda)q(z)$。",
+        refs: ["4.5"], related: ["4.8", "5.19"]
+      },
+      {
+        id: "4.8", chapter: 4, section: "4", type: "thm",
+        titleZh: "次數為 $m$ 表明最多有 $m$ 個零點", titleEn: "degree m implies at most m zeros",
+        content: "次數為 $m \\ge 1$ 的多項式 $p \\in \\mathcal{P}(\\mathbf{F})$ 在 $\\mathbf{F}$ 中最多有 $m$ 個零點（由此亦得一個多項式的係數與次數唯一確定）。",
+        refs: ["2.11", "4.6"], related: ["5.12"]
+      },
+      {
+        id: "4.9", chapter: 4, section: "4", type: "thm",
+        titleZh: "多項式的帶餘除法", titleEn: "division algorithm for polynomials",
+        content: "設 $p, s \\in \\mathcal{P}(\\mathbf{F})$ 且 $s \\neq 0$，則存在唯一多項式 $q, r \\in \\mathcal{P}(\\mathbf{F})$ 滿足 $p = sq + r$ 且 $\\deg r < \\deg s$。（本書巧妙利用 $\\mathcal{P}_n(\\mathbf{F})$ 的基完成線性代數風格證明！）",
+        refs: ["2.12", "2.38"], related: ["5.29"]
+      },
+      {
+        id: "4.12", chapter: 4, section: "4", type: "thm",
+        titleZh: "代數基本定理（版本一）", titleEn: "fundamental theorem of algebra, first version",
+        content: "每個不是常值的複係數多項式都在 $\\mathbf{C}$ 中有零點。",
+        refs: ["4.5"], related: ["4.13", "5.19"]
+      },
+      {
+        id: "4.13", chapter: 4, section: "4", type: "thm",
+        titleZh: "代數基本定理（版本二）", titleEn: "fundamental theorem of algebra, second version",
+        content: "若 $p \\in \\mathcal{P}(\\mathbf{C})$ 不恆為常數，則 $p$ 可被唯一分解為（不計因式順序）：$$p(z) = c(z-\\lambda_1)\\cdots(z-\\lambda_m), \\quad c,\\lambda_1,\\dots,\\lambda_m \\in \\mathbf{C}.$$",
+        refs: ["4.6", "4.8", "4.12"], related: ["4.16", "5.47"]
+      },
+      {
+        id: "4.14", chapter: 4, section: "4", type: "thm",
+        titleZh: "實係數多項式的非實數零點成對出現", titleEn: "zeros of polynomial with real coefficients come in conjugate pairs",
+        content: "設 $p \\in \\mathcal{P}(\\mathbf{C})$ 為實係數多項式。若 $\\lambda \\in \\mathbf{C}$ 是 $p$ 的零點，則其複共軛 $\\bar{\\lambda}$ 也是 $p$ 的零點。",
+        refs: ["4.4", "4.5"], related: ["4.16"]
+      },
+      {
+        id: "4.15", chapter: 4, section: "4", type: "thm",
+        titleZh: "二次多項式的分解", titleEn: "factorization of a quadratic polynomial",
+        content: "設 $b,c \\in \\mathbf{R}$，則 $x^2+bx+c$ 可在 $\\mathbf{R}$ 上分解為 $(x-\\lambda_1)(x-\\lambda_2)$ ($\\lambda_1,\\lambda_2 \\in \\mathbf{R}$) 若且唯若 $b^2 \\ge 4c$。",
+        refs: [], related: ["4.16"]
+      },
+      {
+        id: "4.16", chapter: 4, section: "4", type: "thm",
+        titleZh: "多項式在 $\\mathbf{R}$ 上的分解", titleEn: "factorization of a polynomial over R",
+        content: "非常值實係數多項式 $p \\in \\mathcal{P}(\\mathbf{R})$ 可唯一分解為一次因式與不可約二次因式之積：$$p(x) = c(x-\\lambda_1)\\cdots(x-\\lambda_m)(x^2+b_1x+c_1)\\cdots(x^2+b_Mx+c_M), \\quad b_k^2 < 4c_k.$$",
+        refs: ["4.8", "4.13", "4.14", "4.15"], related: ["5.34"]
+      },
+
+      // ==================== Chapter 5 ====================
+      {
+        id: "5.1", chapter: 5, section: "5A", type: "def",
+        titleZh: "算子", titleEn: "operator",
+        content: "從一個向量空間 $V$ 到其本身的線性映射稱為算子 (operator)，即 $\\mathcal{L}(V)$ 中的元素。",
+        refs: ["3.2"], related: ["3.1"]
+      },
+      {
+        id: "5.2", chapter: 5, section: "5A", type: "def",
+        titleZh: "不變子空間", titleEn: "invariant subspace",
+        content: "設 $T \\in \\mathcal{L}(V)$，若 $V$ 的子空間 $U$ 滿足對每個 $u \\in U$ 均有 $Tu \\in U$，則稱 $U$ 在 $T$ 下是不變的 (invariant under $T$)。",
+        refs: ["1.33", "5.1"], related: ["5.5", "5.18", "5.39"]
+      },
+      {
+        id: "5.5", chapter: 5, section: "5A", type: "def",
+        titleZh: "特徵值", titleEn: "eigenvalue",
+        content: "設 $T \\in \\mathcal{L}(V)$，若存在非零向量 $v \\in V$ 使得 $Tv = \\lambda v$，則稱標量 $\\lambda \\in \\mathbf{F}$ 為 $T$ 的特徵值 (eigenvalue)。",
+        refs: ["5.1", "5.2"], related: ["5.7", "5.8"]
+      },
+      {
+        id: "5.7", chapter: 5, section: "5A", type: "thm",
+        titleZh: "成為特徵值的等價條件", titleEn: "equivalent conditions to be an eigenvalue",
+        content: "設 $V$ 有限維，$T \\in \\mathcal{L}(V)$ 且 $\\lambda \\in \\mathbf{F}$，則下列等價：(a) $\\lambda$ 是 $T$ 的特徵值；(b) $T-\\lambda I$ 不是單射；(c) $T-\\lambda I$ 不是滿射；(d) $T-\\lambda I$ 不可逆。",
+        refs: ["3.65", "5.5"], related: ["5.32"]
+      },
+      {
+        id: "5.8", chapter: 5, section: "5A", type: "def",
+        titleZh: "特徵向量", titleEn: "eigenvector",
+        content: "設 $\\lambda$ 是 $T \\in \\mathcal{L}(V)$ 的特徵值，若非零向量 $v \\in V$ 滿足 $Tv = \\lambda v$，則稱 $v$ 是 $T$ 對應於 $\\lambda$ 的特徵向量 (eigenvector)。",
+        refs: ["5.5"], related: ["5.52"]
+      },
+      {
+        id: "5.11", chapter: 5, section: "5A", type: "thm",
+        titleZh: "線性無關的特徵向量", titleEn: "linearly independent eigenvectors",
+        content: "分別對應於算子 $T \\in \\mathcal{L}(V)$ 的不同特徵值的特徵向量構成的每個組都線性無關。",
+        refs: ["2.15", "5.8"], related: ["5.12", "5.54"]
+      },
+      {
+        id: "5.12", chapter: 5, section: "5A", type: "thm",
+        titleZh: "算子的特徵值個數不多於向量空間的維數", titleEn: "number of eigenvalues <= dim V",
+        content: "有限維向量空間 $V$ 上的每個算子最多有 $\\dim V$ 個互異特徵值。",
+        refs: ["2.22", "5.11"], related: ["5.27"]
+      },
+      {
+        id: "5.13", chapter: 5, section: "5A", type: "not",
+        titleZh: "算子的冪 $T^m$ 與算子多項式 $p(T)$ (5.14)", titleEn: "powers of an operator, polynomial applied to an operator",
+        content: "定義 $T^m = T\\cdots T$ ($m$ 個 $T$)，$T^0 = I$ (5.13)。對多項式 $p(z) = \\sum_{k=0}^m a_k z^k$，定義算子 $p(T) = a_0I + a_1T + \\cdots + a_mT^m$ (5.14)。",
+        refs: ["2.10", "5.1"], related: ["5.17"]
+      },
+      {
+        id: "5.17", chapter: 5, section: "5A", type: "thm",
+        titleZh: "算子多項式的乘積性質", titleEn: "multiplicative properties of p(T)",
+        content: "對所有 $p,q \\in \\mathcal{P}(\\mathbf{F})$ 與 $T \\in \\mathcal{L}(V)$：(a) $(pq)(T) = p(T)q(T)$；(b) $p(T)q(T) = q(T)p(T)$。",
+        refs: ["5.13"], related: ["5.71"]
+      },
+      {
+        id: "5.18", chapter: 5, section: "5A", type: "thm",
+        titleZh: "$p(T)$ 的零空間和值域在 $T$ 下是不變的", titleEn: "null space and range of p(T) are invariant under T",
+        content: "設 $T \\in \\mathcal{L}(V)$ 且 $p \\in \\mathcal{P}(\\mathbf{F})$，則 $\\operatorname{null} p(T)$ 和 $\\operatorname{range} p(T)$ 都在 $T$ 下不變。",
+        refs: ["3.13", "3.18", "5.2", "5.17"], related: ["5.22"]
+      },
+      {
+        id: "5.19", chapter: 5, section: "5B", type: "thm", topTen: true,
+        titleZh: "特徵值的存在性（$\\mathbf{F}=\\mathbf{C}$）", titleEn: "existence of eigenvalues",
+        content: "非零有限維複向量空間上的每個算子都有特徵值。（本書核心特色：直接透過多項式與代數基本定理證明，完全無須行列式！）",
+        refs: ["4.6", "4.12", "5.5", "5.17"], related: ["5.34", "8.9"]
+      },
+      {
+        id: "5.21", chapter: 5, section: "5B", type: "def",
+        titleZh: "首一多項式", titleEn: "monic polynomial",
+        content: "最高次項係數等於 $1$ 的多項式稱為首一多項式 (monic polynomial)。",
+        refs: ["2.10"], related: ["5.24"]
+      },
+      {
+        id: "5.22", chapter: 5, section: "5B", type: "thm",
+        titleZh: "最小多項式的存在性、唯一性和次數", titleEn: "existence, uniqueness, and degree of minimal polynomial",
+        content: "設 $V$ 有限維且 $T \\in \\mathcal{L}(V)$，則存在唯一的次數最小的首一多項式 $p \\in \\mathcal{P}(\\mathbf{F})$ 使 $p(T) = 0$，且 $\\deg p \\le \\dim V$。",
+        refs: ["2.19", "3.21", "5.18", "5.21"], related: ["5.24"]
+      },
+      {
+        id: "5.24", chapter: 5, section: "5B", type: "def",
+        titleZh: "最小多項式", titleEn: "minimal polynomial",
+        content: "有限維空間上算子 $T \\in \\mathcal{L}(V)$ 的最小多項式 (minimal polynomial) 是唯一滿足 $p(T)=0$ 且次數最小的首一多項式。",
+        refs: ["5.22"], related: ["5.27", "5.29", "5.44", "5.62"]
+      },
+      {
+        id: "5.27", chapter: 5, section: "5B", type: "thm",
+        titleZh: "特徵值即最小多項式的零點", titleEn: "eigenvalues are the zeros of the minimal polynomial",
+        content: "(a) $T$ 的最小多項式的零點恰好是 $T$ 的特徵值；(b) 若 $V$ 為複向量空間，則 $T$ 的最小多項式具有形式 $(z-\\lambda_1)\\cdots(z-\\lambda_m)$（可能有重複）。",
+        refs: ["4.6", "4.13", "5.5", "5.24"], related: ["4.8", "5.12"]
+      },
+      {
+        id: "5.29", chapter: 5, section: "5B", type: "thm",
+        titleZh: "$q(T)=0 \\iff q$ 是最小多項式的多項式倍", titleEn: "q(T) = 0 iff q is a polynomial multiple of minimal polynomial",
+        content: "設 $V$ 有限維，$T \\in \\mathcal{L}(V)$ 且 $q \\in \\mathcal{P}(\\mathbf{F})$，則 $q(T)=0$ 若且唯若 $q$ 是 $T$ 的最小多項式的多項式倍。",
+        refs: ["4.9", "5.24"], related: ["5.31"]
+      },
+      {
+        id: "5.31", chapter: 5, section: "5B", type: "thm",
+        titleZh: "受限算子的最小多項式", titleEn: "minimal polynomial of restriction",
+        content: "若 $U$ 是 $V$ 在 $T$ 下不變的子空間，則 $T$ 的最小多項式是受限算子 $T|_U$ 之最小多項式的多項式倍。",
+        refs: ["5.2", "5.29"], related: ["5.65"]
+      },
+      {
+        id: "5.32", chapter: 5, section: "5B", type: "thm",
+        titleZh: "$T$ 不可逆 $\\iff T$ 的最小多項式的常數項為 $0$", titleEn: "T not invertible iff constant term of minimal polynomial is 0",
+        content: "設 $V$ 有限維且 $T \\in \\mathcal{L}(V)$，則 $T$ 不可逆若且唯若 $T$ 的最小多項式之常數項等於 $0$。",
+        refs: ["5.7", "5.27"], related: []
+      },
+      {
+        id: "5.33", chapter: 5, section: "5B", type: "thm",
+        titleZh: "偶數維的零空間", titleEn: "even-dimensional null space",
+        content: "設 $\\mathbf{F}=\\mathbf{R}$，$V$ 有限維，$T \\in \\mathcal{L}(V)$ 且 $b,c \\in \\mathbf{R}$ 滿足 $b^2 < 4c$，則 $\\dim \\operatorname{null}(T^2+bT+cI)$ 為偶數。",
+        refs: ["2.43", "5.18"], related: ["5.34"]
+      },
+      {
+        id: "5.34", chapter: 5, section: "5B", type: "thm",
+        titleZh: "奇數維向量空間上的算子總有特徵值", titleEn: "operators on odd-dimensional vector spaces have eigenvalues",
+        content: "奇數維實（或複）向量空間上的每個算子都有特徵值。",
+        refs: ["3.21", "4.16", "5.18", "5.27", "5.33"], related: ["5.19"]
+      },
+      {
+        id: "5.35", chapter: 5, section: "5C", type: "def",
+        titleZh: "算子的矩陣、$\\mathcal{M}(T)$", titleEn: "matrix of an operator",
+        content: "算子 $T \\in \\mathcal{L}(V)$ 關於 $V$ 的單一基 $v_1,\\dots,v_n$ 的矩陣是 $n \\times n$ 方陣 $\\mathcal{M}(T)$，滿足 $Tv_k = \\sum_{j=1}^n A_{j,k}v_j$。",
+        refs: ["3.31", "5.1"], related: ["5.38", "5.48"]
+      },
+      {
+        id: "5.38", chapter: 5, section: "5C", type: "def",
+        titleZh: "對角線 (5.37) 與上三角矩陣", titleEn: "diagonal of a matrix, upper-triangular matrix",
+        content: "方陣由左上至右下的元素構成對角線 (5.37)。對角線之下所有元素皆為 $0$ 的方陣稱為上三角矩陣 (upper-triangular matrix, 5.38)。",
+        refs: ["5.35"], related: ["5.48"]
+      },
+      {
+        id: "5.39", chapter: 5, section: "5C", type: "thm",
+        titleZh: "上三角矩陣的條件", titleEn: "conditions for upper-triangular matrix",
+        content: "對 $T \\in \\mathcal{L}(V)$ 與基 $v_1,\\dots,v_n$，下列等價：(a) $\\mathcal{M}(T)$ 為上三角矩陣；(b) 對每個 $k$，$\\operatorname{span}(v_1,\\dots,v_k)$ 在 $T$ 下不變；(c) 對每個 $k$，$Tv_k \\in \\operatorname{span}(v_1,\\dots,v_k)$。",
+        refs: ["5.2", "5.35", "5.38"], related: ["5.44"]
+      },
+      {
+        id: "5.40", chapter: 5, section: "5C", type: "thm",
+        titleZh: "具有上三角矩陣的算子滿足的等式", titleEn: "equation satisfied by operator with upper-triangular matrix",
+        content: "若 $T \\in \\mathcal{L}(V)$ 關於某基具有對角線元素為 $\\lambda_1,\\dots,\\lambda_n$ 的上三角矩陣，則 $(T-\\lambda_1 I)\\cdots(T-\\lambda_n I) = 0$。",
+        refs: ["5.39"], related: ["5.41", "5.44"]
+      },
+      {
+        id: "5.41", chapter: 5, section: "5C", type: "thm",
+        titleZh: "由上三角矩陣確定特徵值", titleEn: "determination of eigenvalues from upper-triangular matrix",
+        content: "若 $T \\in \\mathcal{L}(V)$ 關於某基具上三角矩陣，則 $T$ 的特徵值恰好是該矩陣對角線上的各元素。",
+        refs: ["3.22", "5.27", "5.29", "5.40"], related: []
+      },
+      {
+        id: "5.44", chapter: 5, section: "5C", type: "thm",
+        titleZh: "存在上三角矩陣的充要條件", titleEn: "necessary and sufficient condition for upper-triangular matrix",
+        content: "設 $V$ 有限維且 $T \\in \\mathcal{L}(V)$，則 $T$ 關於某基具上三角矩陣，若且唯若 $T$ 的最小多項式可分解為 $(z-\\lambda_1)\\cdots(z-\\lambda_m)$ ($\\lambda_k \\in \\mathbf{F}$)。",
+        refs: ["5.18", "5.29", "5.39", "5.40"], related: ["5.47", "5.62"]
+      },
+      {
+        id: "5.47", chapter: 5, section: "5C", type: "thm", topTen: true,
+        titleZh: "若 $\\mathbf{F}=\\mathbf{C}$，則 $V$ 上每個算子都有上三角矩陣", titleEn: "over C, every operator has an upper-triangular matrix",
+        content: "設 $V$ 是有限維複向量空間且 $T \\in \\mathcal{L}(V)$，則 $T$ 關於 $V$ 的某個基具有上三角矩陣。",
+        refs: ["4.13", "5.44"], related: ["7.31", "8.46"]
+      },
+      {
+        id: "5.48", chapter: 5, section: "5D", type: "def",
+        titleZh: "對角矩陣與可對角化 (5.50)", titleEn: "diagonal matrix, diagonalizable",
+        content: "對角線以外元素皆為 $0$ 的方陣稱為對角矩陣 (diagonal matrix, 5.48)。若算子 $T \\in \\mathcal{L}(V)$ 關於 $V$ 的某個基具有對角矩陣，則稱 $T$ 可對角化 (diagonalizable, 5.50)。",
+        refs: ["5.35", "5.38"], related: ["5.55"]
+      },
+      {
+        id: "5.52", chapter: 5, section: "5D", type: "def",
+        titleZh: "特徵空間、$E(\\lambda, T)$", titleEn: "eigenspace",
+        content: "算子 $T \\in \\mathcal{L}(V)$ 對應於 $\\lambda \\in \\mathbf{F}$ 的特徵空間定義為 $E(\\lambda, T) = \\operatorname{null}(T-\\lambda I) = \\{v \\in V : Tv = \\lambda v\\}$。",
+        refs: ["3.11", "5.5", "5.8"], related: ["5.54"]
+      },
+      {
+        id: "5.54", chapter: 5, section: "5D", type: "thm",
+        titleZh: "特徵空間之和是直和", titleEn: "sum of eigenspaces is a direct sum",
+        content: "設 $\\lambda_1,\\dots,\\lambda_m$ 是 $T$ 的互異特徵值，則 $E(\\lambda_1,T)+\\cdots+E(\\lambda_m,T)$ 是直和；若 $V$ 有限維，則 $\\sum_{k=1}^m \\dim E(\\lambda_k,T) \\le \\dim V$。",
+        refs: ["1.45", "2.37", "3.94", "5.11", "5.52"], related: ["8.22"]
+      },
+      {
+        id: "5.55", chapter: 5, section: "5D", type: "thm",
+        titleZh: "可對角化的等價條件", titleEn: "conditions equivalent to diagonalizability",
+        content: "設 $V$ 有限維，$\\lambda_1,\\dots,\\lambda_m$ 為 $T$ 所有互異特徵值，則下列等價：(a) $T$ 可對角化；(b) $V$ 有由 $T$ 的特徵向量組成的基；(c) $V = E(\\lambda_1,T)\\oplus\\cdots\\oplus E(\\lambda_m,T)$；(d) $\\dim V = \\sum_{k=1}^m \\dim E(\\lambda_k,T)$。",
+        refs: ["2.38", "3.94", "5.11", "5.48", "5.54"], related: ["5.62", "7.29", "7.31"]
+      },
+      {
+        id: "5.58", chapter: 5, section: "5D", type: "thm",
+        titleZh: "特徵值足夠多意味著可對角化", titleEn: "enough eigenvalues implies diagonalizability",
+        content: "若有限維空間 $V$ 上的算子 $T$ 具有 $\\dim V$ 個互不相同的特徵值，則 $T$ 可對角化。",
+        refs: ["2.38", "5.11", "5.55"], related: []
+      },
+      {
+        id: "5.62", chapter: 5, section: "5D", type: "thm",
+        titleZh: "可對角化的充要條件（最小多項式刻畫）", titleEn: "necessary and sufficient condition for diagonalizability",
+        content: "設 $V$ 有限維且 $T \\in \\mathcal{L}(V)$，則 $T$ 可對角化，若且唯若 $T$ 的最小多項式等於 $(z-\\lambda_1)\\cdots(z-\\lambda_m)$，其中 $\\lambda_1,\\dots,\\lambda_m \\in \\mathbf{F}$ 互不相同（無重根）。",
+        refs: ["1.46", "3.21", "3.94", "5.18", "5.29", "5.55"], related: ["5.44", "5.65"]
+      },
+      {
+        id: "5.65", chapter: 5, section: "5D", type: "thm",
+        titleZh: "將可對角化算子限制於不變子空間", titleEn: "restriction of diagonalizable operator to invariant subspace",
+        content: "若 $T \\in \\mathcal{L}(V)$ 可對角化且 $U$ 是 $V$ 在 $T$ 下不變的子空間，則 $T|_U$ 在 $U$ 上也可對角化。",
+        refs: ["5.31", "5.62"], related: ["5.76"]
+      },
+      {
+        id: "5.67", chapter: 5, section: "5D", type: "thm",
+        titleZh: "格什戈林圓盤定理（含定義 5.66）", titleEn: "Gershgorin disks, Gershgorin disk theorem",
+        content: "對 $T$ 關於某基的矩陣 $A$，第 $j$ 個格什戈林圓盤 (5.66) 為 $\\{z \\in \\mathbf{F} : |z-A_{j,j}| \\le \\sum_{k\\neq j}|A_{j,k}|\\}$。格什戈林圓盤定理 (5.67) 指出：$T$ 的每個特徵值都被包含在某個格什戈林圓盤內。",
+        refs: ["5.5", "5.35"], related: []
+      },
+      {
+        id: "5.71", chapter: 5, section: "5E", type: "def",
+        titleZh: "可交換", titleEn: "commute, commuting operators",
+        content: "同一向量空間上的兩個算子 $S,T$ 若滿足 $ST = TS$，則稱它們可交換 (commute)；對同大小方陣亦然 ($AB=BA$)。",
+        refs: ["5.1", "5.17"], related: ["3.8", "5.76"]
+      },
+      {
+        id: "5.74", chapter: 5, section: "5E", type: "thm",
+        titleZh: "可交換算子對應可交換矩陣", titleEn: "commuting operators correspond to commuting matrices",
+        content: "設 $S,T \\in \\mathcal{L}(V)$，則 $S,T$ 可交換若且唯若它們關於同一基的矩陣可交換。",
+        refs: ["3.43", "5.71"], related: ["5.76"]
+      },
+      {
+        id: "5.75", chapter: 5, section: "5E", type: "thm",
+        titleZh: "特徵空間在可交換算子下不變", titleEn: "eigenspace is invariant under commuting operator",
+        content: "設 $S,T \\in \\mathcal{L}(V)$ 可交換且 $\\lambda \\in \\mathbf{F}$，則特徵空間 $E(\\lambda, S)$ 在 $T$ 下不變。",
+        refs: ["5.2", "5.52", "5.71"], related: ["5.76"]
+      },
+      {
+        id: "5.76", chapter: 5, section: "5E", type: "thm",
+        titleZh: "可同時對角化 $\\iff$ 可交換性", titleEn: "simultaneous diagonalizability iff commutativity",
+        content: "同一向量空間上的兩個可對角化算子關於相同的基都有對角矩陣，若且唯若這兩個算子可交換。",
+        refs: ["5.65", "5.74", "5.75"], related: ["5.71"]
+      },
+
+      // ==================== Chapters 6–9 (Preview & Top Ten) ====================
+      {
+        id: "6.14", chapter: 6, section: "6A", type: "thm", topTen: true, partial: true,
+        titleZh: "柯西-施瓦茨不等式", titleEn: "Cauchy-Schwarz inequality",
+        content: "內積空間的核心不等式：對任意 $u,v \\in V$，有 $|\\langle u,v \\rangle| \\le \\|u\\|\\|v\\|$，等號成立若且唯若其中一向量為另一向量的標量倍。（架構預覽，可由 JSON 補全完整章節）",
+        refs: ["1.20", "4.4"], related: ["6.32"]
+      },
+      {
+        id: "6.32", chapter: 6, section: "6B", type: "thm", topTen: true, partial: true,
+        titleZh: "格拉姆-施密特過程", titleEn: "Gram-Schmidt procedure, orthonormal basis",
+        content: "由內積空間中任一線性無關向量組，系統化構造出具有相同張成空間的規範正交組 / 規範正交基 (orthonormal basis)。",
+        refs: ["2.26", "6.14"], related: ["7.29", "7.31", "7.70"]
+      },
+      {
+        id: "7.29", chapter: 7, section: "7B", type: "thm", topTen: true, partial: true,
+        titleZh: "實譜定理", titleEn: "Real Spectral Theorem, self-adjoint operator",
+        content: "刻畫有限維實內積空間上特徵向量可組成規範正交基的算子——恰好是自伴算子 (self-adjoint operator)。第四版善用最小多項式大幅簡化了證明。",
+        refs: ["5.24", "5.55", "6.32"], related: ["7.31", "7.70"]
+      },
+      {
+        id: "7.31", chapter: 7, section: "7B", type: "thm", topTen: true, partial: true,
+        titleZh: "複譜定理", titleEn: "Complex Spectral Theorem, normal operator",
+        content: "刻畫有限維複內積空間上特徵向量可組成規範正交基的算子——恰好是正規算子 (normal operator)。",
+        refs: ["5.47", "5.55", "6.32"], related: ["7.29"]
+      },
+      {
+        id: "7.70", chapter: 7, section: "7E", type: "thm", topTen: true, partial: true,
+        titleZh: "奇異值分解 (SVD)", titleEn: "Singular Value Decomposition, polar decomposition",
+        content: "將一般有限維內積空間之間的線性映射分解為正奇異值與兩組規範正交向量之作用，並進一步引出極分解 (polar decomposition) 與低秩逼近。",
+        refs: ["6.32", "7.29"], related: []
+      },
+      {
+        id: "8.9", chapter: 8, section: "8A", type: "thm", partial: true,
+        titleZh: "廣義特徵向量基的存在性", titleEn: "basis of generalized eigenvectors",
+        content: "若 $T$ 是有限維複向量空間 $V$ 上的算子，則存在由 $T$ 的廣義特徵向量 (generalized eigenvectors) 組成的 $V$ 的基。",
+        refs: ["5.19", "5.24"], related: ["8.22"]
+      },
+      {
+        id: "8.22", chapter: 8, section: "8B", type: "thm", topTen: true, partial: true,
+        titleZh: "廣義特徵空間分解定理（$\\mathbf{F}=\\mathbf{C}$）", titleEn: "Generalized Eigenspace Decomposition, multiplicity",
+        content: "將有限維複向量空間分解為算子各廣義特徵空間之直和，並以對應廣義特徵空間的維數定義特徵值的重數 (multiplicity)。",
+        refs: ["1.41", "5.54", "8.9"], related: ["8.46"]
+      },
+      {
+        id: "8.46", chapter: 8, section: "8C", type: "thm", partial: true,
+        titleZh: "若爾當型", titleEn: "Jordan Form",
+        content: "有限維複向量空間上的每個線性算子，皆存在若爾當基使其矩陣化為若爾當型 (Jordan Form)。",
+        refs: ["5.47", "8.22"], related: []
+      },
+      {
+        id: "9.37", chapter: 9, section: "9B", type: "thm", topTen: true, partial: true,
+        titleZh: "交錯 $n$ 重線性型空間的維數等於 $1$", titleEn: "alternating n-linear forms, determinant",
+        content: "若 $\\dim V = n$，則 $V$ 上交錯 $n$ 重線性型 (alternating $n$-linear forms) 構成的子空間維數等於 $1$；由此引出簡潔且不依賴於基的行列式 (determinant) 定義。",
+        refs: ["2.35", "3.110"], related: []
+      }
+    ];
+
+    // ==================== Build Lookup Map & Reverse Index (citedBy) ====================
+    const ITEM_MAP = new Map();
+    const CITED_BY = new Map();
+
+    function buildIndexes() {
+      ITEM_MAP.clear();
+      CITED_BY.clear();
+      DATA.forEach(item => {
+        ITEM_MAP.set(item.id, item);
+        CITED_BY.set(item.id, []);
+      });
+      DATA.forEach(item => {
+        (item.refs || []).forEach(refId => {
+          if (CITED_BY.has(refId)) {
+            CITED_BY.get(refId).push(item.id);
+          }
+        });
+      });
+    }
+
+    // ==================== App State ====================
+    const state = {
+      selectedChapter: 'all', // 'all' or 1..9
+      filterType: 'all',      // 'all' | 'thm' | 'defnot' | 'topTen'
+      searchQuery: '',
+      historyStack: [],       // Array of item IDs visited
+      currentPreviewId: null,
+      currentGraphId: null
+    };
+
+    // ==================== KaTeX Safe Renderer ====================
+    function renderMathIn(el) {
+      if (!el || typeof renderMathInElement !== 'function') return;
+      try {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false,
+          strict: false
+        });
+      } catch (err) {
+        console.warn('KaTeX render warning:', err);
+      }
+    }
+
+    // ==================== Toast Helper ====================
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0');
+        setTimeout(() => toast.classList.add('hidden'), 300);
+      }, 2200);
+    }
+
+    // ==================== Sidebar Rendering ====================
+    function renderSidebar() {
+      const nav = document.getElementById('chapterNav');
+      const totalCount = DATA.length;
+
+      let html = `
+        <button onclick="selectChapter('all')"
+          class="w-full flex items-center justify-between px-3 py-2 rounded-xl font-medium transition ${
+            state.selectedChapter === 'all'
+              ? 'bg-amber-50 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 ring-1 ring-amber-200 dark:ring-amber-800/60'
+              : 'text-slate-700 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800'
+          }">
+          <span>📚 全部章節</span>
+          <span class="text-xs px-2 py-0.5 rounded-full bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">${totalCount}</span>
+        </button>
+        <div class="pt-2 pb-1 px-2 text-[11px] font-semibold text-slate-400 dark:text-slate-500">完整收錄（第 1–5 章）</div>
+      `;
+
+      CHAPTERS.forEach(ch => {
+        if (ch.id === 6) {
+          html += `<div class="pt-3 pb-1 px-2 text-[11px] font-semibold text-indigo-400 dark:text-indigo-400">架構預覽（第 6–9 章）</div>`;
+        }
+        const count = DATA.filter(d => d.chapter === ch.id).length;
+        const active = state.selectedChapter === ch.id;
+        html += `
+          <button onclick="selectChapter(${ch.id})"
+            class="w-full text-left px-3 py-2 rounded-xl transition flex items-start justify-between gap-2 ${
+              active
+                ? 'bg-amber-50 dark:bg-amber-900/30 text-amber-900 dark:text-amber-200 ring-1 ring-amber-200 dark:ring-amber-800/60'
+                : 'text-slate-700 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800'
+            }">
+            <div class="min-w-0">
+              <div class="font-medium truncate">第 ${ch.id} 章 ${ch.titleZh}</div>
+              <div class="text-[11px] text-slate-400 dark:text-slate-500 truncate">${ch.titleEn}</div>
+            </div>
+            <span class="text-xs px-1.5 py-0.5 rounded-full shrink-0 mt-0.5 ${
+              ch.partial
+                ? 'bg-indigo-100/80 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300'
+                : 'bg-stone-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+            }">${count}</span>
+          </button>
+        `;
+      });
+
+      nav.innerHTML = html;
+    }
+
+    // ==================== Filter Buttons UI ====================
+    function updateFilterButtons() {
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const isActive = btn.dataset.filter === state.filterType;
+        btn.className = `filter-btn px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${
+          isActive
+            ? 'bg-slate-900 text-white dark:bg-amber-500 dark:text-slate-950 shadow-xs'
+            : 'bg-stone-100 text-slate-600 hover:bg-stone-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+        }`;
+      });
+    }
+
+    // ==================== Ref Pill HTML Generator ====================
+    function createRefPill(id, styleClass) {
+      const target = ITEM_MAP.get(id);
+      if (!target) return '';
+      const shortTitle = target.titleZh.replace(/\$[^$]+\$/g, '').trim() || target.id;
+      const displayTitle = shortTitle.length > 14 ? shortTitle.slice(0, 14) + '…' : shortTitle;
+      return `
+        <button type="button" onclick="openPreview('${id}')"
+          class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium transition cursor-pointer ${styleClass}"
+          title="點擊預覽 ${id} ${target.titleEn}">
+          <span class="font-mono font-semibold">${id}</span>
+          <span class="opacity-85 truncate max-w-[140px]">${displayTitle}</span>
+        </button>
+      `;
+    }
+
+    // ==================== Render Main Cards ====================
+    function renderCards() {
+      const container = document.getElementById('cardsContainer');
+      const emptyState = document.getElementById('emptyState');
+      const statsEl = document.getElementById('resultStats');
+      const partialNotice = document.getElementById('partialNotice');
+
+      const q = state.searchQuery.trim().toLowerCase();
+
+      const filtered = DATA.filter(item => {
+        if (state.selectedChapter !== 'all' && item.chapter !== state.selectedChapter) return false;
+        if (state.filterType === 'thm' && item.type !== 'thm') return false;
+        if (state.filterType === 'defnot' && item.type !== 'def' && item.type !== 'not') return false;
+        if (state.filterType === 'topTen' && !item.topTen) return false;
+
+        if (q) {
+          const hay = `${item.id} ${item.titleZh} ${item.titleEn} ${item.content} ${item.section}`.toLowerCase();
+          return hay.includes(q);
+        }
+        return true;
+      });
+
+      // Show notice banner for chapters 6-9 or when viewing all
+      const showNotice = state.selectedChapter === 'all' || (typeof state.selectedChapter === 'number' && state.selectedChapter >= 6);
+      partialNotice.classList.toggle('hidden', !showNotice);
+
+      statsEl.textContent = `顯示 ${filtered.length} / ${DATA.length} 筆條目`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      // Group by Chapter -> Section
+      const grouped = new Map();
+      filtered.forEach(item => {
+        if (!grouped.has(item.chapter)) grouped.set(item.chapter, new Map());
+        const secMap = grouped.get(item.chapter);
+        if (!secMap.has(item.section)) secMap.set(item.section, []);
+        secMap.get(item.section).push(item);
+      });
+
+      let html = '';
+      grouped.forEach((secMap, chId) => {
+        const chMeta = CHAPTERS.find(c => c.id === chId);
+        html += `
+          <section class="space-y-5">
+            <div class="flex items-baseline justify-between border-b-2 border-stone-200 dark:border-slate-800 pb-2">
+              <h2 class="font-serif text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
+                第 ${chMeta.id} 章　${chMeta.titleZh}
+                <span class="block sm:inline sm:ml-2 text-sm font-sans font-normal text-slate-500 dark:text-slate-400">${chMeta.titleEn}</span>
+              </h2>
+              ${chMeta.partial ? '<span class="text-xs px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300 font-medium">架構預覽</span>' : ''}
+            </div>
+        `;
+
+        secMap.forEach((items, secKey) => {
+          html += `
+            <div class="space-y-3.5">
+              <h3 class="text-sm font-semibold text-slate-500 dark:text-slate-400 tracking-wide pl-1">
+                ${SECTION_TITLES[secKey] || secKey}
+              </h3>
+              <div class="grid grid-cols-1 gap-4">
+          `;
+
+          items.forEach(item => {
+            const isThm = item.type === 'thm';
+            const borderClass = isThm
+              ? 'border-l-4 border-l-amber-500 dark:border-l-amber-400'
+              : 'border-l-4 border-l-emerald-500 dark:border-l-emerald-400';
+            const badgeClass = isThm
+              ? 'bg-amber-100/90 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'
+              : 'bg-emerald-100/90 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300';
+            const badgeLabel = item.type === 'thm' ? '♡ 定理' : (item.type === 'def' ? '♣ 定義' : '♣ 記號');
+
+            const refs = item.refs || [];
+            const citedBy = CITED_BY.get(item.id) || [];
+            const related = item.related || [];
+
+            html += `
+              <article id="card-${item.id.replace('.', '-')}" data-id="${item.id}"
+                class="bg-white dark:bg-slate-900 rounded-xl border border-stone-200 dark:border-slate-800 ${borderClass} p-4 sm:p-5 shadow-xs hover:shadow-md transition-all">
+                <!-- Card Header -->
+                <div class="flex flex-wrap items-start justify-between gap-2 mb-2.5">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">${item.id}</span>
+                    <span class="text-xs font-semibold px-2 py-0.5 rounded ${badgeClass}">${badgeLabel}</span>
+                    ${item.topTen ? '<span class="text-xs font-semibold px-2 py-0.5 rounded bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-300 ring-1 ring-yellow-300/60">★ 作者十佳結果</span>' : ''}
+                    ${item.partial ? '<span class="text-[11px] px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-300">核心預覽</span>' : ''}
+                  </div>
+                  <button type="button" onclick="openGraph('${item.id}')"
+                    class="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-lg border border-stone-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800 transition cursor-pointer">
+                    🕸️ 檢視關聯鏈
+                  </button>
+                </div>
+
+                <!-- Title -->
+                <h4 class="font-serif font-bold text-base sm:text-lg text-slate-900 dark:text-white leading-snug">
+                  ${item.titleZh}
+                </h4>
+                <div class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5 mb-3">
+                  ${item.titleEn}
+                </div>
+
+                <!-- Content -->
+                <div class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+                  ${item.content}
+                </div>
+
+                <!-- Bidirectional Cross-References Footer -->
+                ${(refs.length || citedBy.length || related.length) ? `
+                  <div class="mt-4 pt-3 border-t border-stone-100 dark:border-slate-800/80 space-y-2 text-xs">
+                    ${refs.length ? `
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-slate-400 dark:text-slate-500 font-medium shrink-0">引用前置：</span>
+                        ${refs.map(r => createRefPill(r, 'bg-sky-50 text-sky-700 hover:bg-sky-100 dark:bg-sky-950/60 dark:text-sky-300 dark:hover:bg-sky-900/70')).join('')}
+                      </div>
+                    ` : ''}
+                    ${citedBy.length ? `
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-slate-400 dark:text-slate-500 font-medium shrink-0">被引用於：</span>
+                        ${citedBy.map(c => createRefPill(c, 'bg-amber-50 text-amber-800 hover:bg-amber-100 dark:bg-amber-950/60 dark:text-amber-300 dark:hover:bg-amber-900/70')).join('')}
+                      </div>
+                    ` : ''}
+                    ${related.length ? `
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-slate-400 dark:text-slate-500 font-medium shrink-0">相關條目：</span>
+                        ${related.map(rel => createRefPill(rel, 'bg-stone-100 text-slate-700 hover:bg-stone-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700')).join('')}
+                      </div>
+                    ` : ''}
+                  </div>
+                ` : ''}
+              </article>
+            `;
+          });
+
+          html += `</div></div>`;
+        });
+
+        html += `</section>`;
+      });
+
+      container.innerHTML = html;
+      renderMathIn(container);
+    }
+
+    // ==================== Navigation & History Stack ====================
+    function pushHistory(id) {
+      if (!id) return;
+      const last = state.historyStack[state.historyStack.length - 1];
+      if (last !== id) {
+        state.historyStack.push(id);
+        if (state.historyStack.length > 15) state.historyStack.shift();
+      }
+      updateHistoryUI();
+    }
+
+    function updateHistoryUI() {
+      const backBtn = document.getElementById('historyBackBtn');
+      const countEl = document.getElementById('historyCount');
+      const bar = document.getElementById('historyBar');
+      const crumbs = document.getElementById('historyBreadcrumbs');
+
+      const len = state.historyStack.length;
+      backBtn.disabled = len < 2;
+      countEl.textContent = Math.max(0, len - 1);
+      countEl.classList.toggle('hidden', len < 2);
+      bar.classList.toggle('hidden', len === 0);
+
+      crumbs.innerHTML = state.historyStack.map((id, idx) => {
+        const isLast = idx === len - 1;
+        return `
+          ${idx > 0 ? '<span class="text-slate-300 dark:text-slate-600">›</span>' : ''}
+          <button type="button" onclick="jumpToItem('${id}', false)"
+            class="px-1.5 py-0.5 rounded font-mono transition ${
+              isLast
+                ? 'bg-amber-100 text-amber-900 dark:bg-amber-900/50 dark:text-amber-200 font-bold'
+                : 'text-slate-600 dark:text-slate-400 hover:bg-stone-200 dark:hover:bg-slate-800'
+            }">${id}</button>
+        `;
+      }).join('');
+    }
+
+    function jumpToItem(id, recordHistory = true) {
+      const item = ITEM_MAP.get(id);
+      if (!item) return;
+
+      closeModal('previewModal');
+      closeModal('graphModal');
+
+      // Ensure item is visible by adjusting chapter/filter if needed
+      let needRender = false;
+      if (state.selectedChapter !== 'all' && state.selectedChapter !== item.chapter) {
+        state.selectedChapter = item.chapter;
+        needRender = true;
+      }
+      if (state.searchQuery) {
+        state.searchQuery = '';
+        document.getElementById('searchInput').value = '';
+        document.getElementById('clearSearchBtn').classList.add('hidden');
+        needRender = true;
+      }
+      if (
+        (state.filterType === 'thm' && item.type !== 'thm') ||
+        (state.filterType === 'defnot' && item.type === 'thm') ||
+        (state.filterType === 'topTen' && !item.topTen)
+      ) {
+        state.filterType = 'all';
+        needRender = true;
+      }
+
+      if (needRender) {
+        renderSidebar();
+        updateFilterButtons();
+        renderCards();
+      }
+
+      if (recordHistory) pushHistory(id);
+
+      setTimeout(() => {
+        const card = document.getElementById(`card-${id.replace('.', '-')}`);
+        if (card) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          card.classList.remove('flash-highlight');
+          void card.offsetWidth; // trigger reflow
+          card.classList.add('flash-highlight');
+        }
+      }, 60);
+    }
+
+    // ==================== Quick Preview Modal ====================
+    function openPreview(id) {
+      const item = ITEM_MAP.get(id);
+      if (!item) return;
+      state.currentPreviewId = id;
+
+      const isThm = item.type === 'thm';
+      const badge = document.getElementById('previewBadge');
+      badge.textContent = item.type === 'thm' ? '♡ 定理' : (item.type === 'def' ? '♣ 定義' : '♣ 記號');
+      badge.className = `text-xs font-semibold px-2 py-0.5 rounded-md shrink-0 ${
+        isThm ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300' : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300'
+      }`;
+
+      document.getElementById('previewTitle').innerHTML = `${item.id} ${item.titleZh}`;
+
+      const refs = item.refs || [];
+      const citedBy = CITED_BY.get(item.id) || [];
+      const body = document.getElementById('previewBody');
+      body.innerHTML = `
+        <div class="text-xs font-medium text-slate-500 dark:text-slate-400">${item.titleEn} · 第 ${item.chapter} 章 (${item.section})</div>
+        <div class="p-4 rounded-xl bg-stone-50 dark:bg-slate-800/70 border border-stone-200 dark:border-slate-700 text-slate-800 dark:text-slate-100">
+          ${item.content}
+        </div>
+        ${refs.length ? `
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <span class="text-slate-400 font-medium">引用前置：</span>
+            ${refs.map(r => createRefPill(r, 'bg-sky-50 text-sky-700 hover:bg-sky-100 dark:bg-sky-950 dark:text-sky-300')).join('')}
+          </div>
+        ` : ''}
+        ${citedBy.length ? `
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <span class="text-slate-400 font-medium">被引用於：</span>
+            ${citedBy.map(c => createRefPill(c, 'bg-amber-50 text-amber-800 hover:bg-amber-100 dark:bg-amber-950 dark:text-amber-300')).join('')}
+          </div>
+        ` : ''}
+      `;
+
+      document.getElementById('previewJumpBtn').onclick = () => jumpToItem(id, true);
+      document.getElementById('previewGraphBtn').onclick = () => {
+        closeModal('previewModal');
+        openGraph(id);
+      };
+
+      openModal('previewModal');
+      renderMathIn(document.getElementById('previewTitle'));
+      renderMathIn(body);
+    }
+
+    // ==================== Dependency Graph Modal (3-Column) ====================
+    function getRecursiveChain(startId, direction) {
+      // BFS to collect upstream (refs) or downstream (citedBy) with depth
+      const visited = new Set([startId]);
+      const result = [];
+      const queue = [{ id: startId, depth: 0 }];
+
+      while (queue.length > 0) {
+        const { id, depth } = queue.shift();
+        const nextIds = direction === 'up'
+          ? (ITEM_MAP.get(id)?.refs || [])
+          : (CITED_BY.get(id) || []);
+
+        nextIds.forEach(nid => {
+          if (!visited.has(nid) && ITEM_MAP.has(nid)) {
+            visited.add(nid);
+            result.push({ id: nid, depth: depth + 1 });
+            if (depth + 1 < 3) { // up to 3 levels for clarity
+              queue.push({ id: nid, depth: depth + 1 });
+            }
+          }
+        });
+      }
+      return result;
+    }
+
+    function openGraph(id) {
+      const item = ITEM_MAP.get(id);
+      if (!item) return;
+      state.currentGraphId = id;
+
+      const upstream = getRecursiveChain(id, 'up');
+      const downstream = getRecursiveChain(id, 'down');
+
+      const renderNode = (nodeId, depth, accent) => {
+        const n = ITEM_MAP.get(nodeId);
+        const depthLabel = depth === 1 ? '直接' : `第 ${depth} 層`;
+        return `
+          <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 hover:border-${accent}-400 transition shadow-2xs">
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <button type="button" onclick="openGraph('${nodeId}')" class="font-mono text-xs font-bold text-${accent}-700 dark:text-${accent}-300 hover:underline">
+                ${nodeId}
+              </button>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-stone-100 dark:bg-slate-800 text-slate-500">${depthLabel}</span>
+            </div>
+            <div class="text-xs font-medium text-slate-800 dark:text-slate-200 leading-snug cursor-pointer" onclick="openGraph('${nodeId}')">${n.titleZh}</div>
+            <div class="mt-1.5 flex justify-end">
+              <button type="button" onclick="jumpToItem('${nodeId}', true)" class="text-[11px] text-slate-400 hover:text-amber-600 dark:hover:text-amber-400">跳轉 →</button>
+            </div>
+          </div>
+        `;
+      };
+
+      const body = document.getElementById('graphBody');
+      body.innerHTML = `
+        <!-- Left Column: Upstream Prerequisites -->
+        <div class="space-y-2.5">
+          <div class="text-xs font-bold text-sky-700 dark:text-sky-300 flex items-center justify-between px-1">
+            <span>⬅ 上游前置依據 (${upstream.length})</span>
+          </div>
+          <div class="space-y-2">
+            ${upstream.length ? upstream.map(u => renderNode(u.id, u.depth, 'sky')).join('') : '<div class="text-xs text-slate-400 p-4 text-center rounded-xl border border-dashed border-stone-300 dark:border-slate-700">無上游前置條目（基礎公理或定義）</div>'}
+          </div>
+        </div>
+
+        <!-- Center Column: Focused Item -->
+        <div class="space-y-2.5">
+          <div class="text-xs font-bold text-amber-700 dark:text-amber-300 px-1">● 目前焦點條目</div>
+          <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border-2 border-amber-400 dark:border-amber-500 shadow-md space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-sm font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900 dark:bg-amber-900/50 dark:text-amber-200">${item.id}</span>
+              <span class="text-xs text-slate-400">第 ${item.chapter} 章</span>
+            </div>
+            <h4 class="font-serif font-bold text-base text-slate-900 dark:text-white">${item.titleZh}</h4>
+            <div class="text-xs text-slate-500 dark:text-slate-400">${item.titleEn}</div>
+            <div class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed pt-2 border-t border-stone-100 dark:border-slate-800">${item.content}</div>
+            <button type="button" onclick="jumpToItem('${item.id}', true)"
+              class="w-full mt-2 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold transition">
+              跳轉至主畫面卡片 →
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Column: Downstream Consequences -->
+        <div class="space-y-2.5">
+          <div class="text-xs font-bold text-emerald-700 dark:text-emerald-300 flex items-center justify-between px-1">
+            <span>下游直接與間接推論 (${downstream.length}) ➡</span>
+          </div>
+          <div class="space-y-2">
+            ${downstream.length ? downstream.map(d => renderNode(d.id, d.depth, 'emerald')).join('') : '<div class="text-xs text-slate-400 p-4 text-center rounded-xl border border-dashed border-stone-300 dark:border-slate-700">目前尚無後續條目引用此項</div>'}
+          </div>
+        </div>
+      `;
+
+      openModal('graphModal');
+      renderMathIn(body);
+    }
+
+    // ==================== Modal Helpers ====================
+    function openModal(modalId) {
+      const m = document.getElementById(modalId);
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeModal(modalId) {
+      const m = document.getElementById(modalId);
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    // ==================== Actions ====================
+    function selectChapter(ch) {
+      state.selectedChapter = ch;
+      renderSidebar();
+      renderCards();
+      closeMobileSidebar();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openMobileSidebar() {
+      document.getElementById('sidebar').classList.remove('-translate-x-full');
+      document.getElementById('sidebarOverlay').classList.remove('hidden');
+    }
+    function closeMobileSidebar() {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebarOverlay').classList.add('hidden');
+    }
+
+    // ==================== Theme Management ====================
+    function initTheme() {
+      const saved = localStorage.getItem('ladr4e-theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (saved === 'dark' || (!saved && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    }
+
+    // ==================== Initialization ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      buildIndexes();
+      renderSidebar();
+      updateFilterButtons();
+      renderCards();
+
+      // Search input handler
+      const searchInput = document.getElementById('searchInput');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      searchInput.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        clearBtn.classList.toggle('hidden', !state.searchQuery);
+        renderCards();
+      });
+      clearBtn.addEventListener('click', () => {
+        state.searchQuery = '';
+        searchInput.value = '';
+        clearBtn.classList.add('hidden');
+        renderCards();
+      });
+
+      // Filter buttons
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.filterType = btn.dataset.filter;
+          updateFilterButtons();
+          renderCards();
+        });
+      });
+
+      // Reset all button
+      document.getElementById('resetAllBtn').addEventListener('click', () => {
+        state.selectedChapter = 'all';
+        state.filterType = 'all';
+        state.searchQuery = '';
+        searchInput.value = '';
+        clearBtn.classList.add('hidden');
+        renderSidebar();
+        updateFilterButtons();
+        renderCards();
+      });
+
+      // History back button
+      document.getElementById('historyBackBtn').addEventListener('click', () => {
+        if (state.historyStack.length >= 2) {
+          state.historyStack.pop();
+          const prevId = state.historyStack[state.historyStack.length - 1];
+          updateHistoryUI();
+          jumpToItem(prevId, false);
+        }
+      });
+
+      // Theme toggle
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem('ladr4e-theme', isDark ? 'dark' : 'light');
+      });
+
+      // Mobile sidebar
+      document.getElementById('mobileMenuBtn').addEventListener('click', openMobileSidebar);
+      document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
+      document.getElementById('sidebarOverlay').addEventListener('click', closeMobileSidebar);
+
+      // JSON Export Modal
+      document.getElementById('openJsonBtn').addEventListener('click', () => {
+        document.getElementById('jsonTextarea').value = JSON.stringify(DATA, null, 2);
+        openModal('jsonModal');
+      });
+      document.getElementById('copyJsonBtn').addEventListener('click', () => {
+        const ta = document.getElementById('jsonTextarea');
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('已複製 JSON 資料至剪貼簿！');
+        } catch (e) {
+          showToast('複製失敗，請手動選取文字複製。');
+        }
+      });
+      document.getElementById('downloadJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(DATA, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'ladr4e-data.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('已開始下載 ladr4e-data.json');
+      });
+
+      // Close modals on Escape key or backdrop click
+      ['previewModal', 'graphModal', 'jsonModal'].forEach(mid => {
+        const el = document.getElementById(mid);
+        el.addEventListener('click', (e) => {
+          if (e.target === el) closeModal(mid);
+        });
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeModal('previewModal');
+          closeModal('graphModal');
+          closeModal('jsonModal');
+        }
+      });
+    });
+
+    // Re-render math once KaTeX scripts finish loading (in case DOMContentLoaded fired first)
+    window.addEventListener('load', () => {
+      renderMathIn(document.getElementById('cardsContainer'));
+    });
+  </script>
+</body>
+</html>
